@@ -1,0 +1,123 @@
+Enum user_role {
+  ADMIN
+  DRIVER
+  PASSENGER
+}
+
+Enum booking_status {
+  CONFIRMED
+  BOARDED
+  CANCELED
+  NO_SHOW
+}
+
+Enum trip_status {
+  SCHEDULED
+  IN_TRANSIT
+  COMPLETED
+  CANCELED
+}
+
+Enum weekday {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+Table users {
+  id bigint [pk, increment]
+  name varchar(100) [not null]
+  password_hash varchar(100) [not null]
+  email varchar(255) [not null, unique]
+  role user_role [not null]
+  no_show_count int [not null, default: 0]
+  suspended_until datetime
+}
+
+Table stops {
+  id bigint [pk, increment]
+  name varchar(100) [not null, unique]
+}
+
+Table routes {
+  id bigint [pk, increment]
+  name varchar(100) [not null, unique]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table route_stops {
+  route_id bigint [not null, ref:> routes.id]
+  stop_id bigint [not null, ref:> stops.id]
+  sequence int [not null]
+  minutes_from_start int [not null]
+  indexes {
+    (route_id, stop_id) [pk]
+    (route_id, sequence) [unique]
+  }
+}
+
+Table trips {
+  id bigint [pk, increment]
+  timetable_entry_id bigint [not null, ref:>timetable_entries.id]
+  driver_id bigint [ref:>?users.id]
+  capacity int [not null]
+  service_date date [not null]
+  status trip_status [not null]
+  cancel_reason text
+  indexes {
+    (timetable_entry_id, service_date) [unique]
+  }
+}
+
+Table trip_segments {
+  id bigint [pk, increment]
+  trip_id bigint [not null, ref:> trips.id]
+  from_stop_id bigint [not null, ref:> stops.id]
+  to_stop_id bigint [not null, ref:> stops.id]
+  sequence int [not null]
+  remaining_seats int [not null]
+  departs_at datetime [not null]
+  arrives_at datetime [not null]
+  indexes {
+    (trip_id, sequence) [unique]
+  }
+}
+
+Table bookings {
+  id bigint [pk, increment]
+  request_key varchar(64) [not null]
+  passenger_id bigint [not null, ref:>users.id]
+  trip_id bigint [not null, ref:>trips.id]
+  boarding_stop_id bigint [not null, ref:>stops.id]
+  drop_off_stop_id bigint [not null, ref:>stops.id]
+  created_at datetime [not null]
+  seats int [not null]
+  status booking_status [not null]
+  indexes {
+    (passenger_id, request_key) [unique]
+  }
+}
+
+Table notifications {
+  id bigint [pk, increment]
+  user_id bigint [not null, ref:>users.id]
+  content text [not null]
+  is_read boolean [not null, default: false]
+  created_at datetime [not null]
+}
+
+Table timetable_entries {
+  id bigint [pk, increment]
+  route_id bigint [not null, ref:>routes.id]
+  weekday weekday [not null]
+  departure_time time [not null]
+  capacity int [not null]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+  is_active boolean [not null, default: true]
+}
