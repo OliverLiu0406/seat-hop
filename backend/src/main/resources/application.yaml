@@ -1,0 +1,11 @@
+spring:
+  config:
+    import: optional:classpath:secrets.yaml
+  application:
+    name: seathop
+  datasource:
+    url: jdbc:mysql://localhost:3306/seathop
+    username: root
+    password: ${DB_PASSWORD}
+  flyway:
+    enabled: false
