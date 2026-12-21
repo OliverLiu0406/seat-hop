@@ -9,3 +9,6 @@ spring:
     password: ${DB_PASSWORD}
   flyway:
     enabled: false
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
