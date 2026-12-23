@@ -4,7 +4,7 @@ USE seathop;
 
 CREATE TABLE `users` (
     `id` bigint PRIMARY KEY AUTO_INCREMENT,
-    `name` varchar(100) NOT NULL,
+    `user_name` varchar(100) UNIQUE NOT NULL,
     `password_hash` varchar(100) NOT NULL,
     `email` varchar(255) UNIQUE NOT NULL,
     `role` ENUM(
