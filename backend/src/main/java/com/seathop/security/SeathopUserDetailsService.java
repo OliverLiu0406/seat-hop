@@ -1,0 +1,28 @@
+package com.seathop.security;
+
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
+import com.seathop.mapper.UserMapper;
+import com.seathop.model.User;
+
+@Service
+public class SeathopUserDetailsService implements UserDetailsService {
+    private final UserMapper userMapper;
+
+    public SeathopUserDetailsService(UserMapper userMapper) {
+        this.userMapper = userMapper;
+    }
+
+    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+        User user = userMapper.getUserByEmail(email);
+        if (user == null)
+            throw new UsernameNotFoundException("User not found: " + email);
+        return org.springframework.security.core.userdetails.User
+                .withUsername(email)
+                .password(user.getPasswordHash())
+                .roles(user.getRole().name())
+                .build();
+    }
+}
