@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 public class User {
     @TableId(type = IdType.AUTO)
     private Long id;
-    private String name;
+    private String userName;
     private String passwordHash;
     private String email;
     private Role role;
