@@ -30,7 +30,7 @@ Enum weekday {
 
 Table users {
   id bigint [pk, increment]
-  name varchar(100) [not null]
+  username varchar(100) [not null, unique]
   password_hash varchar(100) [not null]
   email varchar(255) [not null, unique]
   role user_role [not null]
