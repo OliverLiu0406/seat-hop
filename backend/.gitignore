@@ -33,5 +33,4 @@ build/
 .vscode/
 
 ### ymal ###
-src/main/resources/application.yaml
 src/main/resources/secrets.yaml
