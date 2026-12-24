@@ -1,16 +1,25 @@
 import streamlit as st
-import requests
 
-from views import sign_up
-from views import sign_in
-import state as s
-import model as m
+#init a new session_state_token
+#This variable is used to store user's Token
+if "token" not in st.session_state:
+    st.session_state.token = None
 
-s.init_state()
+if "username" not in st.session_state:
+    st.session_state.username = None
 
-PAGES = {
-    m.Page.SIGN_IN: sign_in.show,
-    m.Page.SIGN_UP: sign_up.show
-}
+if "role" not in st.session_state:
+    st.session_state.role = None
 
-PAGES[st.session_state.page]()
+#page List
+sign_in = st.Page("views/sign_in.py", title="Sign in", url_path="sign_in")
+sign_up = st.Page("views/sign_up.py", title="Sign up", url_path="sign_up")
+dashboard = st.Page("views/dashboard.py", title="dashboard", url_path="dashboard")
+
+#Redirect to appropriate page
+if st.session_state.token is None:
+    pg = st.navigation([sign_in, sign_up], position="hidden")
+else:
+    pg = st.navigation([dashboard])
+
+pg.run()
