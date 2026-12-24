@@ -12,3 +12,7 @@ spring:
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
+seathop:
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-minutes: 60

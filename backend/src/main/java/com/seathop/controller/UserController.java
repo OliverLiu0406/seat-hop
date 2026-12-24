@@ -1,15 +1,12 @@
 package com.seathop.controller;
 
-import java.net.URI;
-
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.seathop.dto.LoginOrRegisterRequest;
-import com.seathop.model.User;
+import com.seathop.dto.*;
 import com.seathop.service.UserService;
 
 import jakarta.validation.Valid;
@@ -27,27 +24,23 @@ public class UserController {
      * Register a new user
      * 
      * @param userInfo email, raw password
-     * @return 201 Created, with the new user's URI in the Location header and its
-     *         username in the body
+     * @return LoginResponse(token, role, username)
      */
     @PostMapping("/sign_up")
-    public ResponseEntity<String> addNewUser(@Valid @RequestBody LoginOrRegisterRequest userInfo) {
-        User newUser = userService.addNewPassenger(userInfo);
-        URI uri = URI.create("/api/users/" + newUser.getUserName());
-        return ResponseEntity.created(uri).body(newUser.getUserName());
+    public ResponseEntity<LoginResponse> addNewUser(@Valid @RequestBody LoginOrRegisterRequest userInfo) {
+        LoginResponse resp = userService.addNewPassenger(userInfo);
+        return ResponseEntity.ok(resp);
     }
 
     /**
      * Try to sign in a user
      * 
      * @param userInfo email, raw passowrd
-     * @return 200 ok, or 401 if failed
+     * @return LoginResponse(token, role, username)
      */
     @PostMapping("/sign_in")
-    public ResponseEntity<Void> validateUserSignIn(@Valid @RequestBody LoginOrRegisterRequest userInfo) {
-        User user = userService.validateUserSignIn(userInfo);
-        if (user != null)
-            return ResponseEntity.ok().build();
-        return ResponseEntity.status(401).build();
+    public ResponseEntity<LoginResponse> validateUserSignIn(@Valid @RequestBody LoginOrRegisterRequest userInfo) {
+        LoginResponse resp = userService.validateUserSignIn(userInfo);
+        return ResponseEntity.ok(resp);
     }
 }
