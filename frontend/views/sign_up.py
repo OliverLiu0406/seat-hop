@@ -22,10 +22,15 @@ with center:
         else:
             BASE_URL = st.secrets.get("BASE_URL", "http://localhost:8080")
             resp = requests.post(
-                f"{BASE_URL}/api/users/sign_up",
+                f"{BASE_URL}/api/users/register",
                 json={"email":email, "password":raw_password_1}
             )
             if resp.ok:
                 st.success("Register success!")
+                st.session_state.token = resp.json()["token"];
+                st.session_state.username = resp.json()["username"]
+                st.session_state.role = resp.json()["role"]
+                st.session_state.expiration = resp.json()["expiration"];
+                st.rerun()
             else:
                 st.error(resp.json()["message"])
