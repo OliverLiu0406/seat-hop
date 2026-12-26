@@ -15,6 +15,12 @@ public class SeathopUserDetailsService implements UserDetailsService {
         this.userMapper = userMapper;
     }
 
+    /**
+     * Find user by email
+     * 
+     * @return a UserDetails object, which contains (username, hashed_password,
+     *         roles)
+     */
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         User user = userMapper.getUserByEmail(email);
         if (user == null)

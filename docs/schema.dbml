@@ -1,4 +1,5 @@
 Enum user_role {
+  SUPER_ADMIN
   ADMIN
   DRIVER
   PASSENGER
@@ -36,6 +37,7 @@ Table users {
   role user_role [not null]
   no_show_count int [not null, default: 0]
   suspended_until datetime
+  token_version int [not null, default: 0]
 }
 
 Table stops {

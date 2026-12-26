@@ -8,12 +8,14 @@ CREATE TABLE `users` (
     `password_hash` varchar(100) NOT NULL,
     `email` varchar(255) UNIQUE NOT NULL,
     `role` ENUM(
+        'SUPER_ADMIN',
         'ADMIN',
         'DRIVER',
         'PASSENGER'
     ) NOT NULL,
     `no_show_count` int NOT NULL DEFAULT 0,
-    `suspended_until` datetime
+    `suspended_until` datetime,
+    `token_version` int NOT NULL DEFAULT 0
 );
 
 CREATE TABLE `stops` (

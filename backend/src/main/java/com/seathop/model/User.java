@@ -23,4 +23,5 @@ public class User {
     private Role role;
     private Integer noShowCount;
     private LocalDateTime suspendedUntil;
+    private Integer tokenVersion;
 }
