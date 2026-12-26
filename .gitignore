@@ -40,3 +40,7 @@ venv/
 # macOS
 .DS_Store
 .vscode/settings.json
+
+#postman
+postman/
+.postman/
