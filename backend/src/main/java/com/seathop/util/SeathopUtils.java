@@ -3,7 +3,9 @@ package com.seathop.util;
 import java.security.SecureRandom;
 
 public final class SeathopUtils {
-    private SeathopUtils(){}
+    private SeathopUtils() {
+    }
+
     private static final String CHARS = "abcdefghijklmnopqrstuvwxyz0123456789";
     private static final SecureRandom RANDOM = new SecureRandom();
 

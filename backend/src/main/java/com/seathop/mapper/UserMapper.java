@@ -22,4 +22,31 @@ public interface UserMapper extends BaseMapper<User> {
 
     @Update("UPDATE users SET username = #{username} WHERE id = #{id}")
     int updateUsername(@Param("id") Long id, @Param("username") String username);
+
+    @Update("UPDATE users SET email = #{email} WHERE id = #{id}")
+    int updateUserEmail(@Param("id") Long id, @Param("email") String emial);
+
+    @Select("SELECT EXISTS(SELECT username FROM users WHERE username = #{username})")
+    boolean isUsernameExist(String username);
+
+    @Select("SELECT EXISTS(SELECT email FROM users WHERE email = #{email})")
+    boolean isEmailExist(String email);
+
+    @Select("SELECT EXISTS(SELECT * FROM users WHERE role = 'SUPER_ADMIN')")
+    boolean isSuperAdminExist();
+
+    @Select("SELECT password_hash FROM users WHERE id = #{id}")
+    String getPasswordHash(Long id);
+
+    @Update("UPDATE users SET password_hash = #{passwordHash}, token_version = token_version + 1 WHERE id = #{id}")
+    Boolean updatePassword(@Param("id") Long id, @Param("passwordHash") String passwordHash);
+
+    @Update("UPDATE users SET no_show_count = #{afterModify} WHERE id = #{id} AND role = 'PASSENGER'")
+    Boolean updateNoShow(@Param("id") Long id, @Param("afterModify") Integer afterModify);
+
+    @Select("SELECT EXISTS(SELECT id FROM users WHERE id = #{id})")
+    Boolean isIdExist(Long id);
+
+    @Select("SELECT token_version FROM users WHERE id = #{id}")
+    Integer getTokenVersion(Long id);
 }

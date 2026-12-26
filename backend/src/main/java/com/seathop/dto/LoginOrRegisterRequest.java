@@ -1,11 +1,10 @@
 package com.seathop.dto;
 
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Pattern;
 
 public record LoginOrRegisterRequest(
-        @NotBlank @Email(message = "Not a valid email address") String email,
-        @NotBlank @Size(min = 8, max = 16, message = "Password muts be within 8 to 16") String password) {
+                @NotBlank @Pattern(regexp = "^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\\.[A-Za-z0-9]{2,}$", message = "Please enter a valid email address") String email,
+                @NotBlank @Pattern(regexp = "^[\\x21-\\x7E]{8,16}$", message = "Password must be 8-16 characters: English letters, digits or symbols, no spaces") String password) {
 
 }

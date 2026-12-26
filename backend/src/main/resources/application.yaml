@@ -15,4 +15,4 @@ mybatis-plus:
 seathop:
   jwt:
     secret: ${JWT_SECRET}
-    expiration-minutes: 60
+    expiration: 60m

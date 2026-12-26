@@ -36,16 +36,22 @@ public class UserService {
      * @param userInfo email, raw password
      * @return LoginResponse(token, role, username)
      */
-    public LoginResponse addNewPassenger(LoginOrRegisterRequest userInfo) {
+    public LoginOrRegisterResponse addNewPassenger(LoginOrRegisterRequest userInfo) {
+        if (userMapper.isEmailExist(userInfo.email()))
+            throw new BusinessException(HttpStatus.CONFLICT, "Email has already registered");
         User newUser = new User();
         newUser.setEmail(userInfo.email());
         newUser.setPasswordHash(passwordEncoder.encode(userInfo.password()));
         newUser.setUsername("user_" + SeathopUtils.randomSting(8)); // default username: "user_(random 8 chars)"
         newUser.setRole(Role.PASSENGER);
         newUser.setNoShowCount(0);
+        newUser.setTokenVersion(0);
         userMapper.insert(newUser);
-        String token = jwtService.generateToken(newUser.getId(), newUser.getRole().toString());
-        return new LoginResponse(token, newUser.getRole().toString(), newUser.getUsername());
+        IssuedToken issuedToken = jwtService.generateToken(newUser.getId(), newUser.getRole().toString(),
+                newUser.getTokenVersion());
+        String token = issuedToken.token();
+        Long exp = issuedToken.exp();
+        return new LoginOrRegisterResponse(token, newUser.getRole().toString(), newUser.getUsername(), exp);
     }
 
     /**
@@ -54,7 +60,7 @@ public class UserService {
      * @param req
      * @return LoginResponse(token, role, username) or 401 if failed
      */
-    public LoginResponse validateUserSignIn(LoginOrRegisterRequest req) throws BusinessException {
+    public LoginOrRegisterResponse validateUserSignIn(LoginOrRegisterRequest req) throws BusinessException {
         try {
             authenticationManager
                     .authenticate(UsernamePasswordAuthenticationToken.unauthenticated(req.email(), req.password()));
@@ -62,7 +68,71 @@ public class UserService {
             throw new BusinessException(HttpStatus.UNAUTHORIZED, "Wrong email or password");
         }
         User user = userMapper.getUserByEmail(req.email());
-        String token = jwtService.generateToken(user.getId(), user.getRole().toString());
-        return new LoginResponse(token, user.getRole().toString(), user.getUsername());
+        IssuedToken issuedToken = jwtService.generateToken(user.getId(), user.getRole().toString(),
+                user.getTokenVersion());
+        String token = issuedToken.token();
+        Long exp = issuedToken.exp();
+        return new LoginOrRegisterResponse(token, user.getRole().toString(), user.getUsername(), exp);
+    }
+
+    public void updateUserInfo(Long id, UpdateUserInfoRequest req) {
+        if (req.newUsername() != null)
+            if (!userMapper.isUsernameExist(req.newUsername()))
+                userMapper.updateUsername(id, req.newUsername());
+            else
+                throw new BusinessException(HttpStatus.CONFLICT, "Username has already taken");
+        if (req.newEmail() != null)
+            if (!userMapper.isEmailExist(req.newEmail()))
+                userMapper.updateUserEmail(id, req.newEmail());
+            else
+                throw new BusinessException(HttpStatus.CONFLICT, "Email has already taken");
+    }
+
+    public void adminSignUp(LoginOrRegisterRequest req) {
+        if (userMapper.isEmailExist(req.email()))
+            throw new BusinessException(HttpStatus.CONFLICT, "Email has already taken");
+        User admin = new User();
+        admin.setEmail(req.email());
+        admin.setPasswordHash(passwordEncoder.encode(req.password()));
+        admin.setRole(Role.ADMIN);
+        admin.setUsername("Admin_" + SeathopUtils.randomSting(8));
+        admin.setNoShowCount(0);
+        admin.setTokenVersion(0);
+        userMapper.insert(admin);
+    }
+
+    public void driverSignUp(LoginOrRegisterRequest req) {
+        if (userMapper.isEmailExist(req.email()))
+            throw new BusinessException(HttpStatus.CONFLICT, "Email has already taken");
+        User driver = new User();
+        driver.setEmail(req.email());
+        driver.setPasswordHash(passwordEncoder.encode(req.password()));
+        driver.setRole(Role.DRIVER);
+        driver.setUsername("Driver_" + SeathopUtils.randomSting(8));
+        driver.setNoShowCount(0);
+        driver.setTokenVersion(0);
+        userMapper.insert(driver);
+    }
+
+    public void updatePassword(Long id, UpdatePasswordRequest req) {
+        String oldPassword = req.oldPassword();
+        String newPassword = req.newPassword();
+        String oldPasswordHash = userMapper.getPasswordHash(id);
+        if (!passwordEncoder.matches(oldPassword, oldPasswordHash)) {
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "Incorrect Password");
+        }
+        if (passwordEncoder.matches(newPassword, oldPasswordHash)) {
+            throw new BusinessException(HttpStatus.CONFLICT, "Passwords cannot be same");
+        }
+        userMapper.updatePassword(id, passwordEncoder.encode(newPassword));
+    }
+
+    public void modifyNoShow(Long id, ModifyNoShowRequest req) {
+        if (!userMapper.isIdExist(id))
+            throw new BusinessException(HttpStatus.NOT_FOUND, "User not found");
+        if (req.noShowCount() < 0 || req.noShowCount() > 3)
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "Number must between 0-3");
+        if (!userMapper.updateNoShow(id, req.noShowCount()))
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "User is not a Passenger");
     }
 }
