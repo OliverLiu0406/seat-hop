@@ -42,7 +42,7 @@ public class UserService {
         User newUser = new User();
         newUser.setEmail(userInfo.email());
         newUser.setPasswordHash(passwordEncoder.encode(userInfo.password()));
-        newUser.setUsername("user_" + SeathopUtils.randomSting(8)); // default username: "user_(random 8 chars)"
+        newUser.setUsername("user_" + SeathopUtils.randomString(8)); // default username: "user_(random 8 chars)"
         newUser.setRole(Role.PASSENGER);
         newUser.setNoShowCount(0);
         newUser.setTokenVersion(0);
@@ -90,12 +90,12 @@ public class UserService {
 
     public void adminSignUp(LoginOrRegisterRequest req) {
         if (userMapper.isEmailExist(req.email()))
-            throw new BusinessException(HttpStatus.CONFLICT, "Email has already taken");
+            throw new BusinessException(HttpStatus.CONFLICT, "Email has already registered");
         User admin = new User();
         admin.setEmail(req.email());
         admin.setPasswordHash(passwordEncoder.encode(req.password()));
         admin.setRole(Role.ADMIN);
-        admin.setUsername("Admin_" + SeathopUtils.randomSting(8));
+        admin.setUsername("Admin_" + SeathopUtils.randomString(8));
         admin.setNoShowCount(0);
         admin.setTokenVersion(0);
         userMapper.insert(admin);
@@ -103,12 +103,12 @@ public class UserService {
 
     public void driverSignUp(LoginOrRegisterRequest req) {
         if (userMapper.isEmailExist(req.email()))
-            throw new BusinessException(HttpStatus.CONFLICT, "Email has already taken");
+            throw new BusinessException(HttpStatus.CONFLICT, "Email has already registered");
         User driver = new User();
         driver.setEmail(req.email());
         driver.setPasswordHash(passwordEncoder.encode(req.password()));
         driver.setRole(Role.DRIVER);
-        driver.setUsername("Driver_" + SeathopUtils.randomSting(8));
+        driver.setUsername("Driver_" + SeathopUtils.randomString(8));
         driver.setNoShowCount(0);
         driver.setTokenVersion(0);
         userMapper.insert(driver);
@@ -118,11 +118,14 @@ public class UserService {
         String oldPassword = req.oldPassword();
         String newPassword = req.newPassword();
         String oldPasswordHash = userMapper.getPasswordHash(id);
+        if (oldPasswordHash == null) {
+            throw new BusinessException(HttpStatus.NOT_FOUND, "User not found");
+        }
         if (!passwordEncoder.matches(oldPassword, oldPasswordHash)) {
             throw new BusinessException(HttpStatus.BAD_REQUEST, "Incorrect Password");
         }
         if (passwordEncoder.matches(newPassword, oldPasswordHash)) {
-            throw new BusinessException(HttpStatus.CONFLICT, "Passwords cannot be same");
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "Passwords cannot be same");
         }
         userMapper.updatePassword(id, passwordEncoder.encode(newPassword));
     }

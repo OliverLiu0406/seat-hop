@@ -22,10 +22,10 @@ import io.jsonwebtoken.security.Keys;
 
 @Service
 public class JwtService {
+    private final UserMapper userMapper;
     private final SecretKey key;
     private final Duration expiration;
     private final JwtParser parser;
-    private final UserMapper userMapper;
 
     public JwtService(UserMapper userMapper, @Value("${seathop.jwt.secret}") String secret,
             @Value("${seathop.jwt.expiration}") Duration expiration) {
@@ -49,7 +49,7 @@ public class JwtService {
         return new IssuedToken(token, exp.getEpochSecond());
     }
 
-    public Claims parse(String token) {
+    public Claims parse(String token) throws BusinessException {
         Claims claims = parser.parseSignedClaims(token).getPayload();
         if (claims.get("tokenVersion").equals(userMapper.getTokenVersion(Long.valueOf(claims.getSubject())))) {
             return claims;

@@ -18,6 +18,7 @@ public class SeathopUserDetailsService implements UserDetailsService {
     /**
      * Find user by email
      * 
+     * @apiNote userDetails.getUsername() will return user's Email, not Username
      * @return a UserDetails object, which contains (username, hashed_password,
      *         roles)
      */
