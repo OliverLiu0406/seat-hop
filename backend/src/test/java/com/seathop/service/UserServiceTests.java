@@ -183,7 +183,7 @@ public class UserServiceTests {
     }
 
     @Test
-    void updateUserInfo_invalidUsernameEmptyEmail_nothingUpdate() {
+    void updateUserInfo_invalidUsernameEmptyEmail_throwBussinessException() {
         User user = setUpPassenger();
 
         var req = new UpdateUserInfoRequest("newUsername", null);
@@ -200,7 +200,7 @@ public class UserServiceTests {
     }
 
     @Test
-    void updateUserInfo_invalidEmailEmptyUsername_nothingUpdate() {
+    void updateUserInfo_invalidEmailEmptyUsername_throwBussinessException() {
         User user = setUpPassenger();
 
         var req = new UpdateUserInfoRequest(null, "newemail@example.com");
@@ -217,7 +217,42 @@ public class UserServiceTests {
     }
 
     @Test
-    void updateUserInfo_invalidUsernameInvalidEmail_nothingUpdate() {
+    void updateUserInfo_invalidUsernameInvalidEmail_throwBussinessException() {
+        User user = setUpPassenger();
+
+        var req = new UpdateUserInfoRequest("newUsername", "newemail@example.com");
+
+        when(userMapper.isUsernameExist(req.newUsername())).thenReturn(true);
+
+        var ex = assertThrows(BusinessException.class, () -> userService.updateUserInfo(user.getId(), req));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
+        assertEquals("Username has already taken", ex.getMessage());
+
+        verify(userMapper, never()).updateUsername(any(), any());
+        verify(userMapper, never()).updateUserEmail(any(), any());
+    }
+
+    @Test
+    void updateUserInfo_validUsernameInvalidEmail_throwBussinessException() {
+        User user = setUpPassenger();
+
+        var req = new UpdateUserInfoRequest("newUsername", "newemail@example.com");
+
+        when(userMapper.isUsernameExist(req.newUsername())).thenReturn(false);
+        when(userMapper.isEmailExist(req.newEmail())).thenReturn(true);
+
+        var ex = assertThrows(BusinessException.class, () -> userService.updateUserInfo(user.getId(), req));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
+        assertEquals("Email has already taken", ex.getMessage());
+
+        verify(userMapper, never()).updateUsername(any(), any());
+        verify(userMapper, never()).updateUserEmail(any(), any());
+    }
+
+    @Test
+    void updateUserInfo_invalidUsernameValidEmail_throwBussinessException() {
         User user = setUpPassenger();
 
         var req = new UpdateUserInfoRequest("newUsername", "newemail@example.com");
@@ -337,7 +372,7 @@ public class UserServiceTests {
         assertEquals(HttpStatus.BAD_REQUEST, ex.getStatus());
         assertEquals("Incorrect Password", ex.getMessage());
 
-        verify(userMapper, never()).updatePassword(id, "newPasswordHash");
+        verify(userMapper, never()).updatePassword(any(), any());
     }
 
     @Test
@@ -354,7 +389,7 @@ public class UserServiceTests {
         assertEquals(HttpStatus.BAD_REQUEST, ex.getStatus());
         assertEquals("Passwords cannot be same", ex.getMessage());
 
-        verify(userMapper, never()).updatePassword(id, "newPasswordHash");
+        verify(userMapper, never()).updatePassword(any(), any());
     }
 
     @Test
@@ -369,7 +404,7 @@ public class UserServiceTests {
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatus());
         assertEquals("User not found", ex.getMessage());
 
-        verify(userMapper, never()).updatePassword(id, "newPasswordHash");
+        verify(userMapper, never()).updatePassword(any(), any());
     }
 
     @Test

@@ -7,6 +7,7 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.util.List;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -38,26 +39,39 @@ public class JwtAuthenticationFilterTests {
 
     final String secrete = "dGVzdC1rZXktZm9yLXVuaXQtdGVzdHMtb25seS0xMjM0NTY3ODkw";
 
+    @AfterEach
+    void clearContest() {
+        SecurityContextHolder.clearContext();
+    }
+
     @Test
-    void doFilterInternal_noHeader_invokeChain() throws ServletException, IOException {
+    void doFilterInternal_noHeader_invokeChainAndNothingStored() throws ServletException, IOException {
         when(request.getHeader("Authorization")).thenReturn(null);
 
         jwtAuthenticationFilter.doFilterInternal(request, response, chain);
 
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
+        assertEquals(null, auth);
+
         verify(chain).doFilter(request, response);
     }
 
     @Test
-    void doFilterInternal_notStartWithBearer_invokeChain() throws ServletException, IOException {
+    void doFilterInternal_notStartWithBearer_invokeChainAndNothingStored() throws ServletException, IOException {
         when(request.getHeader("Authorization")).thenReturn("goodToken");
 
         jwtAuthenticationFilter.doFilterInternal(request, response, chain);
 
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
+        assertEquals(null, auth);
+
         verify(chain).doFilter(request, response);
     }
 
     @Test
-    void doFilterInternal_vaidToken_invokeChain() throws ServletException, IOException {
+    void doFilterInternal_vaidToken_invokeChainAndAuthStored() throws ServletException, IOException {
         Claims claims = Jwts.claims().subject("1").add("role", "PASSENGER").build();
 
         when(request.getHeader("Authorization")).thenReturn("Bearer goodToken");

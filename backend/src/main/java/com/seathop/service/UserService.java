@@ -76,16 +76,30 @@ public class UserService {
     }
 
     public void updateUserInfo(Long id, UpdateUserInfoRequest req) {
-        if (req.newUsername() != null)
-            if (!userMapper.isUsernameExist(req.newUsername()))
-                userMapper.updateUsername(id, req.newUsername());
-            else
+        // update both username and email
+        if (req.newUsername() != null && req.newEmail() != null) {
+            if (userMapper.isUsernameExist(req.newUsername()))
                 throw new BusinessException(HttpStatus.CONFLICT, "Username has already taken");
-        if (req.newEmail() != null)
-            if (!userMapper.isEmailExist(req.newEmail()))
-                userMapper.updateUserEmail(id, req.newEmail());
-            else
+            else if (userMapper.isEmailExist(req.newEmail()))
                 throw new BusinessException(HttpStatus.CONFLICT, "Email has already taken");
+            else {
+                userMapper.updateUsername(id, req.newUsername());
+                userMapper.updateUserEmail(id, req.newEmail());
+            }
+        }
+        // update username or email
+        else {
+            if (req.newUsername() != null)
+                if (!userMapper.isUsernameExist(req.newUsername()))
+                    userMapper.updateUsername(id, req.newUsername());
+                else
+                    throw new BusinessException(HttpStatus.CONFLICT, "Username has already taken");
+            if (req.newEmail() != null)
+                if (!userMapper.isEmailExist(req.newEmail()))
+                    userMapper.updateUserEmail(id, req.newEmail());
+                else
+                    throw new BusinessException(HttpStatus.CONFLICT, "Email has already taken");
+        }
     }
 
     public void adminSignUp(LoginOrRegisterRequest req) {

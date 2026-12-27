@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Base64;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,6 +22,7 @@ import com.seathop.mapper.UserMapper;
 import com.seathop.model.Role;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.security.SignatureException;
 
 @ExtendWith(MockitoExtension.class)
 public class JwtServiceTests {
@@ -41,28 +43,31 @@ public class JwtServiceTests {
         Long afterExpS = afterExp.getEpochSecond();
         Claims claims = jwtService.parse(issuedToken.token());
 
-        assertEquals(String.valueOf(1), claims.getSubject());
+        assertEquals("1", claims.getSubject());
         assertEquals(Role.PASSENGER.toString(), claims.get("role"));
         assertEquals(3, claims.get("tokenVersion"));
         assertTrue(afterExpS >= claims.getExpiration().toInstant().getEpochSecond());
     }
 
     @Test
-    void parse_validTokenVersion_throwException() {
+    void parse_validTokenVersion_returnClaims() {
         JwtService jwtService = new JwtService(userMapper, secrete,
                 Duration.ofMinutes(60));
-        IssuedToken issuedToken = jwtService.generateToken(1L, secrete, 3);
+        IssuedToken issuedToken = jwtService.generateToken(1L, "PASSENGER", 3);
 
         when(userMapper.getTokenVersion(anyLong())).thenReturn(3);
 
-        jwtService.parse(issuedToken.token());
+        Claims claims = jwtService.parse(issuedToken.token());
+
+        assertEquals("1", claims.getSubject());
+        assertEquals(3, claims.get("tokenVersion"));
     }
 
     @Test
     void parse_tokenVersionExpired_throwException() {
         JwtService jwtService = new JwtService(userMapper, secrete,
                 Duration.ofMinutes(60));
-        IssuedToken issuedToken = jwtService.generateToken(1L, secrete, 4);
+        IssuedToken issuedToken = jwtService.generateToken(1L, "PASSENGER", 4);
 
         when(userMapper.getTokenVersion(anyLong())).thenReturn(3);
 
@@ -70,5 +75,17 @@ public class JwtServiceTests {
 
         assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatus());
         assertEquals("Token expired", ex.getMessage());
+    }
+
+    @Test
+    void parse_differentKey_throwException() {
+        String anotherSecrete = Base64.getEncoder().encodeToString(new byte[32]);
+        JwtService jwtService = new JwtService(userMapper, secrete,
+                Duration.ofMinutes(60));
+        JwtService anotherJwtService = new JwtService(userMapper, anotherSecrete,
+                Duration.ofMinutes(60));
+        IssuedToken issuedToken = anotherJwtService.generateToken(1L, "PASSENGER", 4);
+
+        assertThrows(SignatureException.class, () -> jwtService.parse(issuedToken.token()));
     }
 }

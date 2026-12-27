@@ -30,13 +30,13 @@ public class AdminInitializer implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         if (!userMapper.isSuperAdminExist()) {
-            User admin = new User();
-            admin.setUsername("Admin_01");
-            admin.setEmail(email);
-            admin.setPasswordHash(passwordEncoder.encode(password));
-            admin.setRole(Role.SUPER_ADMIN);
-            admin.setNoShowCount(0);
-            userMapper.insert(admin);
+            User superAdmin = new User();
+            superAdmin.setUsername("Admin_01");
+            superAdmin.setEmail(email);
+            superAdmin.setPasswordHash(passwordEncoder.encode(password));
+            superAdmin.setRole(Role.SUPER_ADMIN);
+            superAdmin.setNoShowCount(0);
+            userMapper.insert(superAdmin);
         }
     }
 }
