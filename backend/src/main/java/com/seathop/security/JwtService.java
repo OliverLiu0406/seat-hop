@@ -7,7 +7,6 @@ import java.util.Date;
 import javax.crypto.SecretKey;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import com.seathop.dto.IssuedToken;
@@ -15,6 +14,7 @@ import com.seathop.exception.BusinessException;
 import com.seathop.mapper.UserMapper;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
@@ -54,6 +54,6 @@ public class JwtService {
         if (claims.get("tokenVersion").equals(userMapper.getTokenVersion(Long.valueOf(claims.getSubject())))) {
             return claims;
         } else
-            throw new BusinessException(HttpStatus.UNAUTHORIZED, "Token expired");
+            throw new JwtException("Token expired");
     }
 }

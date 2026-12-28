@@ -11,6 +11,12 @@ import com.seathop.model.User;
 
 public interface UserMapper extends BaseMapper<User> {
 
+    @Select("SELECT * FROM users WHERE id = #{id}")
+    User getUserById(Long id);
+
+    @Select("SELECT id FROM users WHERE email = #{email}")
+    Long getIdByEmail(String email);
+
     @Select("SELECT * FROM users WHERE email = #{email}")
     User getUserByEmail(String email);
 

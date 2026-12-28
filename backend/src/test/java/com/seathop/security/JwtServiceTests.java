@@ -14,14 +14,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
 
 import com.seathop.dto.IssuedToken;
-import com.seathop.exception.BusinessException;
 import com.seathop.mapper.UserMapper;
 import com.seathop.model.Role;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.security.SignatureException;
 
 @ExtendWith(MockitoExtension.class)
@@ -71,9 +70,8 @@ public class JwtServiceTests {
 
         when(userMapper.getTokenVersion(anyLong())).thenReturn(3);
 
-        var ex = assertThrows(BusinessException.class, () -> jwtService.parse(issuedToken.token()));
+        var ex = assertThrows(JwtException.class, () -> jwtService.parse(issuedToken.token()));
 
-        assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatus());
         assertEquals("Token expired", ex.getMessage());
     }
 

@@ -1,7 +1,5 @@
 CREATE DATABASE IF NOT EXISTS seathop DEFAULT CHARACTER SET utf8mb4;
 
-USE seathop;
-
 CREATE TABLE `users` (
     `id` bigint PRIMARY KEY AUTO_INCREMENT,
     `username` varchar(100) UNIQUE NOT NULL,
