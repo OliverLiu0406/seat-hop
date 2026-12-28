@@ -18,7 +18,9 @@ CREATE TABLE `users` (
 
 CREATE TABLE `stops` (
     `id` bigint PRIMARY KEY AUTO_INCREMENT,
-    `name` varchar(100) UNIQUE NOT NULL
+    `name` varchar(100) UNIQUE NOT NULL,
+    `latitude` decimal(9, 6) NOT NULL,
+    `longitude` decimal(9, 6) NOT NULL
 );
 
 CREATE TABLE `routes` (
