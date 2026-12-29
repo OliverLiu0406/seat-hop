@@ -3,7 +3,9 @@ package com.seathop.controller;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -17,10 +19,10 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/users")
-public class PassengerController {
+public class UserController {
     private final UserService userService;
 
-    public PassengerController(UserService userService) {
+    public UserController(UserService userService) {
         this.userService = userService;
     }
 
@@ -74,5 +76,25 @@ public class PassengerController {
             @Valid @RequestBody UpdatePasswordRequest req) {
         userService.updatePassword(id, req);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
+    /**
+     * Get all stops from database
+     * 
+     * @return GetStopsRespond(List<Stop>)
+     */
+    @GetMapping("/stops")
+    public ResponseEntity<GetStopsRespond> getAllStops() {
+        return ResponseEntity.ok(userService.getAllStops());
+    }
+
+    /**
+     * Get stops by name from database (include stops with same name)
+     * 
+     * @return GetStopsRespond(List<Stop>)
+     */
+    @GetMapping("/stops/{name}")
+    public ResponseEntity<GetStopsRespond> getStopsByName(@PathVariable String name) {
+        return ResponseEntity.ok(userService.getStopsByName(name));
     }
 }

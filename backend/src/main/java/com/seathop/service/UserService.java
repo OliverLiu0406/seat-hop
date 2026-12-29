@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import com.seathop.dto.*;
 import com.seathop.exception.BusinessException;
+import com.seathop.mapper.StopMapper;
 import com.seathop.mapper.UserMapper;
 import com.seathop.model.Role;
 import com.seathop.model.User;
@@ -18,13 +19,15 @@ import com.seathop.util.SeathopUtils;
 @Service
 public class UserService {
     private final UserMapper userMapper;
+    private final StopMapper stopMapper;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
 
-    public UserService(UserMapper userMapper, PasswordEncoder passwordEncoder,
+    public UserService(UserMapper userMapper, StopMapper stopMapper, PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager, JwtService jwtService) {
         this.userMapper = userMapper;
+        this.stopMapper = stopMapper;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
@@ -151,5 +154,13 @@ public class UserService {
             throw new BusinessException(HttpStatus.BAD_REQUEST, "Number must between 0-3");
         if (!userMapper.updateNoShow(id, req.noShowCount()))
             throw new BusinessException(HttpStatus.BAD_REQUEST, "User is not a Passenger");
+    }
+
+    public GetStopsRespond getAllStops() {
+        return new GetStopsRespond(stopMapper.getAllStops());
+    }
+
+    public GetStopsRespond getStopsByName(String name) {
+        return new GetStopsRespond(stopMapper.getAllStopsByName(name));
     }
 }

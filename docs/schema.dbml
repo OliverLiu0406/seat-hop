@@ -42,9 +42,12 @@ Table users {
 
 Table stops {
   id bigint [pk, increment]
-  name varchar(100) [not null, unique]
+  name varchar(100) [not null]
   latitude decimal(9,6) [not null]
   longitude decimal(9,6) [not null]
+  indexes {
+    (latitude, longitude) [unique]
+  }
 }
 
 Table routes {
