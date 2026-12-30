@@ -61,7 +61,7 @@ public class StopService {
     public void deleteStop(DeleteStopRequest req) {
         Stop stop = stopMapper.findStopById(req.id());
         if (stop == null)
-            throw new BusinessException(HttpStatus.NOT_FOUND, "Stop Not Found");
+            throw new BusinessException(HttpStatus.NOT_FOUND, "Stop not found");
 
         stopMapper.deleteById(req.id());
     }

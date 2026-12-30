@@ -97,4 +97,25 @@ public class UserController {
     public ResponseEntity<GetStopsRespond> getStopsByName(@PathVariable String name) {
         return ResponseEntity.ok(userService.getStopsByName(name));
     }
+
+    /**
+     * Get all routes from database
+     * 
+     * @return GetRoutesRespond(List<Route>)
+     */
+    @GetMapping("/routes")
+    public ResponseEntity<GetRoutesRespond> getAllroutes() {
+        return ResponseEntity.ok(userService.getAllRoutes());
+    }
+
+    /**
+     * Get routes by name from database (include routes with same name)
+     * 
+     * @return GetRoutesRespond(List<Route>)
+     */
+    @GetMapping("/routes/{name}")
+    public ResponseEntity<GetRoutesRespond> getRoutesByName(@PathVariable String name) {
+        return ResponseEntity.ok(userService.getRoutesByName(name));
+    }
+
 }
