@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import com.seathop.dto.*;
 import com.seathop.exception.BusinessException;
+import com.seathop.mapper.RouteMapper;
 import com.seathop.mapper.StopMapper;
 import com.seathop.mapper.UserMapper;
 import com.seathop.model.Role;
@@ -20,14 +21,17 @@ import com.seathop.util.SeathopUtils;
 public class UserService {
     private final UserMapper userMapper;
     private final StopMapper stopMapper;
+    private final RouteMapper routeMapper;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
 
-    public UserService(UserMapper userMapper, StopMapper stopMapper, PasswordEncoder passwordEncoder,
+    public UserService(UserMapper userMapper, StopMapper stopMapper, RouteMapper routeMapper,
+            PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager, JwtService jwtService) {
         this.userMapper = userMapper;
         this.stopMapper = stopMapper;
+        this.routeMapper = routeMapper;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
@@ -162,5 +166,13 @@ public class UserService {
 
     public GetStopsRespond getStopsByName(String name) {
         return new GetStopsRespond(stopMapper.getAllStopsByName(name));
+    }
+
+    public GetRoutesRespond getAllRoutes() {
+        return new GetRoutesRespond(routeMapper.getAllRoutes());
+    }
+
+    public GetRoutesRespond getRoutesByName(String name) {
+        return new GetRoutesRespond(routeMapper.getAllRoutesByName(name));
     }
 }
