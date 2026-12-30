@@ -13,7 +13,9 @@ CREATE TABLE `users` (
     ) NOT NULL,
     `no_show_count` int NOT NULL DEFAULT 0,
     `suspended_until` datetime,
-    `token_version` int NOT NULL DEFAULT 0
+    `token_version` int NOT NULL DEFAULT 0,
+    `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
 CREATE TABLE `stops` (
@@ -21,6 +23,8 @@ CREATE TABLE `stops` (
     `name` varchar(100) NOT NULL,
     `latitude` decimal(9, 6) NOT NULL,
     `longitude` decimal(9, 6) NOT NULL,
+    `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     UNIQUE (`latitude`, `longitude`)
 );
 
@@ -28,7 +32,7 @@ CREATE TABLE `routes` (
     `id` bigint PRIMARY KEY AUTO_INCREMENT,
     `name` varchar(100) UNIQUE NOT NULL,
     `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP
+    `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
 CREATE TABLE `route_stops` (
@@ -51,7 +55,9 @@ CREATE TABLE `trips` (
         'COMPLETED',
         'CANCELED'
     ) NOT NULL,
-    `cancel_reason` text
+    `cancel_reason` text,
+    `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
 CREATE TABLE `trip_segments` (
@@ -63,7 +69,7 @@ CREATE TABLE `trip_segments` (
     `remaining_seats` int NOT NULL,
     `departs_at` datetime NOT NULL,
     `arrives_at` datetime NOT NULL,
-    CHECK ('remaining_seats' >= 0)
+    CHECK (`remaining_seats` >= 0)
 );
 
 CREATE TABLE `bookings` (
@@ -73,7 +79,6 @@ CREATE TABLE `bookings` (
     `trip_id` bigint NOT NULL,
     `boarding_stop_id` bigint NOT NULL,
     `drop_off_stop_id` bigint NOT NULL,
-    `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `seats` int NOT NULL,
     `status` ENUM(
         'CONFIRMED',
@@ -81,7 +86,9 @@ CREATE TABLE `bookings` (
         'CANCELED',
         'NO_SHOW'
     ) NOT NULL,
-    CHECK ('seat' BETWEEN 1 AND 4)
+    `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CHECK (`seats` BETWEEN 1 AND 4)
 );
 
 CREATE TABLE `notifications` (
@@ -89,7 +96,8 @@ CREATE TABLE `notifications` (
     `user_id` bigint NOT NULL,
     `content` text NOT NULL,
     `is_read` boolean NOT NULL DEFAULT false,
-    `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP
+    `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
 CREATE TABLE `timetable_entries` (
@@ -106,9 +114,9 @@ CREATE TABLE `timetable_entries` (
     ) NOT NULL,
     `departure_time` time NOT NULL,
     `capacity` int NOT NULL,
+    `is_active` boolean NOT NULL DEFAULT true,
     `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    `is_active` boolean NOT NULL DEFAULT true
+    `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
 CREATE UNIQUE INDEX `route_stops_index_0` ON `route_stops` (`route_id`, `sequence`);

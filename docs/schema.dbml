@@ -38,6 +38,8 @@ Table users {
   no_show_count int [not null, default: 0]
   suspended_until datetime
   token_version int [not null, default: 0]
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: 'ON UPDATE CURRENT_TIMESTAMP']
 }
 
 Table stops {
@@ -45,6 +47,8 @@ Table stops {
   name varchar(100) [not null]
   latitude decimal(9,6) [not null]
   longitude decimal(9,6) [not null]
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: 'ON UPDATE CURRENT_TIMESTAMP']
   indexes {
     (latitude, longitude) [unique]
   }
@@ -53,8 +57,8 @@ Table stops {
 Table routes {
   id bigint [pk, increment]
   name varchar(100) [not null, unique]
-  created_at datetime [not null]
-  updated_at datetime [not null]
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: 'ON UPDATE CURRENT_TIMESTAMP']
 }
 
 Table route_stops {
@@ -76,6 +80,8 @@ Table trips {
   service_date date [not null]
   status trip_status [not null]
   cancel_reason text
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: 'ON UPDATE CURRENT_TIMESTAMP']
   indexes {
     (timetable_entry_id, service_date) [unique]
   }
@@ -102,9 +108,10 @@ Table bookings {
   trip_id bigint [not null, ref:>trips.id]
   boarding_stop_id bigint [not null, ref:>stops.id]
   drop_off_stop_id bigint [not null, ref:>stops.id]
-  created_at datetime [not null]
   seats int [not null]
   status booking_status [not null]
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: 'ON UPDATE CURRENT_TIMESTAMP']
   indexes {
     (passenger_id, request_key) [unique]
   }
@@ -115,7 +122,8 @@ Table notifications {
   user_id bigint [not null, ref:>users.id]
   content text [not null]
   is_read boolean [not null, default: false]
-  created_at datetime [not null]
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: 'ON UPDATE CURRENT_TIMESTAMP']
 }
 
 Table timetable_entries {
@@ -124,7 +132,7 @@ Table timetable_entries {
   weekday weekday [not null]
   departure_time time [not null]
   capacity int [not null]
-  created_at datetime [not null]
-  updated_at datetime [not null]
   is_active boolean [not null, default: true]
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: 'ON UPDATE CURRENT_TIMESTAMP']
 }
