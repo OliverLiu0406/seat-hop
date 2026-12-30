@@ -23,6 +23,8 @@ public abstract class ApiTestBase {
     @Autowired
     protected StopMapper stopMapper;
     @Autowired
+    protected RouteMapper routeMapper;
+    @Autowired
     protected PasswordEncoder passwordEncoder;
     @Autowired
     protected MockMvc mockMvc;

@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 
 import com.seathop.ApiTestBase;
 import com.seathop.model.Role;
+import com.seathop.model.Route;
 import com.seathop.model.Stop;
 import com.seathop.model.User;
 import com.seathop.util.SeathopUtils;
@@ -47,6 +48,12 @@ public class UserApiTests extends ApiTestBase {
                 stop.setLatitude(lat);
                 stop.setLongitude(lon);
                 stopMapper.insert(stop);
+        }
+
+        private void addRoute(String name) {
+                Route route = new Route();
+                route.setName(name);
+                routeMapper.insert(route);
         }
 
         // --------------------------------------------------------------------------------------------------------------
@@ -810,6 +817,15 @@ public class UserApiTests extends ApiTestBase {
                                 .andExpect(status().isForbidden());
         }
 
+        @Test
+        void getAllStops_noStop_noResult() throws Exception {
+                String token = getTokenFor(9L, Role.PASSENGER);
+                mockMvc.perform(get("/api/users/stops").header("Authorization", "Bearer " + token)
+                                .contentType(MediaType.APPLICATION_JSON))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.stops").isEmpty());
+        }
+
         // --------------------------------------------------------------------------------------------------------------
         // GET_STOPS_BY_NAME-------------------------------------------------------------------------------------------------
         // --------------------------------------------------------------------------------------------------------------
@@ -876,5 +892,83 @@ public class UserApiTests extends ApiTestBase {
                                 .contentType(MediaType.APPLICATION_JSON))
                                 .andExpect(status().isForbidden());
 
+        }
+
+        // --------------------------------------------------------------------------------------------------------------
+        // GET_ALL_ROUTES------------------------------------------------------------------------------------------------
+        // --------------------------------------------------------------------------------------------------------------
+
+        @Test
+        void getAllRoutes_withAuthenticate_getSuccess() throws Exception {
+                addRoute("defaultRoute");
+                addRoute("someWhere");
+                String token = getTokenFor(9L, Role.PASSENGER);
+                mockMvc.perform(get("/api/users/routes").header("Authorization", "Bearer " + token)
+                                .contentType(MediaType.APPLICATION_JSON))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.routes[0].id").exists())
+                                .andExpect(jsonPath("$.routes[0].name").value("defaultRoute"))
+                                .andExpect(jsonPath("$.routes[1].id").exists())
+                                .andExpect(jsonPath("$.routes[1].name").value("someWhere"));
+        }
+
+        @Test
+        void getAllRoutes_noRoute_noResult() throws Exception {
+                String token = getTokenFor(9L, Role.PASSENGER);
+                mockMvc.perform(get("/api/users/routes").header("Authorization", "Bearer " + token)
+                                .contentType(MediaType.APPLICATION_JSON))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.routes").isEmpty());
+        }
+
+        @Test
+        void getAllRoutes_withoutAuthenticate_throwException() throws Exception {
+                addRoute("defaultRoute");
+                addRoute("someWhere");
+                mockMvc.perform(get("/api/users/routes")
+                                .contentType(MediaType.APPLICATION_JSON))
+                                .andExpect(status().isForbidden());
+        }
+
+        // --------------------------------------------------------------------------------------------------------------
+        // GET_ROUTES_BY_NAME--------------------------------------------------------------------------------------------
+        // --------------------------------------------------------------------------------------------------------------
+
+        @Test
+        void getRoutesByName_nameExist_oneResult() throws Exception {
+                addRoute("defaultRoute");
+                addRoute("someWhere");
+                String searchName = "someWhere";
+                String token = getTokenFor(9L, Role.PASSENGER);
+                mockMvc.perform(get("/api/users/routes/%s".formatted(searchName))
+                                .header("Authorization", "Bearer " + token)
+                                .contentType(MediaType.APPLICATION_JSON))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.routes.length()").value(1))
+                                .andExpect(jsonPath("$.routes[0].id").exists())
+                                .andExpect(jsonPath("$.routes[0].name").value("someWhere"));
+        }
+
+        @Test
+        void getRoutesByName_nameNotExist_noResult() throws Exception {
+                addRoute("defaultRoute");
+                addRoute("someWhere");
+                String searchName = "someWhereDoesntExist";
+                String token = getTokenFor(9L, Role.PASSENGER);
+                mockMvc.perform(get("/api/users/routes/%s".formatted(searchName))
+                                .header("Authorization", "Bearer " + token)
+                                .contentType(MediaType.APPLICATION_JSON))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.routes").isEmpty());
+        }
+
+        @Test
+        void getRoutesByName_noAuthenticate_throwException() throws Exception {
+                addRoute("defaultRoute");
+                addRoute("someWhere");
+                String searchName = "someWhere";
+                mockMvc.perform(get("/api/users/routes/%s".formatted(searchName))
+                                .contentType(MediaType.APPLICATION_JSON))
+                                .andExpect(status().isForbidden());
         }
 }

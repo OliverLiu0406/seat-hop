@@ -270,7 +270,7 @@ public class StopApiTest extends ApiTestBase {
         @Test
         void modifyStop_stopNotExist_throwException() throws Exception {
                 String token = getTokenFor(9L, Role.ADMIN);
-                Long id = 999L;
+                Long id = -1L;
                 mockMvc.perform(patch("/api/admin/stops/stop").header("Authorization", "Bearer " + token)
                                 .contentType(MediaType.APPLICATION_JSON).content("""
                                                 {"id": %s, "name": "%s", "latitude": %s, "longitude": %s}
@@ -349,7 +349,7 @@ public class StopApiTest extends ApiTestBase {
         @Test
         void deleteStop_stopNotExist_throwException() throws Exception {
                 String token = getTokenFor(9L, Role.ADMIN);
-                Long id = 999L;
+                Long id = -1L;
                 mockMvc.perform(delete("/api/admin/stops/stop").header("Authorization", "Bearer " + token)
                                 .contentType(MediaType.APPLICATION_JSON).content("""
                                                 {"id": %s}
