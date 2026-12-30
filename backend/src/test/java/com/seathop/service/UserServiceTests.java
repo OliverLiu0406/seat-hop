@@ -7,6 +7,9 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.math.BigDecimal;
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -20,8 +23,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.seathop.dto.*;
 import com.seathop.exception.BusinessException;
+import com.seathop.mapper.RouteMapper;
+import com.seathop.mapper.StopMapper;
 import com.seathop.mapper.UserMapper;
 import com.seathop.model.Role;
+import com.seathop.model.Route;
+import com.seathop.model.Stop;
 import com.seathop.model.User;
 import com.seathop.security.JwtService;
 
@@ -29,6 +36,10 @@ import com.seathop.security.JwtService;
 public class UserServiceTests {
     @Mock
     UserMapper userMapper;
+    @Mock
+    StopMapper stopMapper;
+    @Mock
+    RouteMapper routeMapper;
     @Mock
     JwtService jwtService;
     @Mock
@@ -498,5 +509,69 @@ public class UserServiceTests {
 
         verify(userMapper).isIdExist(1L);
         verify(userMapper).updateNoShow(1L, 0);
+    }
+
+    @Test
+    void getAllStops_stopsExist_returnAllStops() {
+        Stop stop1 = new Stop(1L, "defaultStop", new BigDecimal(11), new BigDecimal(111), null, null);
+        Stop stop2 = new Stop(2L, "someWhere", new BigDecimal(21), new BigDecimal(211), null, null);
+
+        when(stopMapper.getAllStops()).thenReturn(List.of(stop1, stop2));
+
+        var result = userService.getAllStops();
+
+        assertEquals(List.of(stop1, stop2), result.stops());
+    }
+
+    @Test
+    void getStopsByName_nameExist_returnStops() {
+        Stop stop = new Stop(1L, "someWhere", new BigDecimal(11), new BigDecimal(111), null, null);
+
+        when(stopMapper.getAllStopsByName("someWhere")).thenReturn(List.of(stop));
+
+        var result = userService.getStopsByName("someWhere");
+
+        assertEquals(List.of(stop), result.stops());
+    }
+
+    @Test
+    void getStopsByName_nameNotExist_returnEmptyList() {
+        when(stopMapper.getAllStopsByName("someWhereDoesntExist")).thenReturn(List.of());
+
+        var result = userService.getStopsByName("someWhereDoesntExist");
+
+        assertEquals(0, result.stops().size());
+    }
+
+    @Test
+    void getAllRoutes_routesExist_returnAllRoutes() {
+        Route route1 = new Route(1L, "defaultRoute", null, null);
+        Route route2 = new Route(2L, "someWhere", null, null);
+
+        when(routeMapper.getAllRoutes()).thenReturn(List.of(route1, route2));
+
+        var result = userService.getAllRoutes();
+
+        assertEquals(List.of(route1, route2), result.routes());
+    }
+
+    @Test
+    void getRoutesByName_nameExist_returnRoutes() {
+        Route route = new Route(1L, "someWhere", null, null);
+
+        when(routeMapper.getAllRoutesByName("someWhere")).thenReturn(List.of(route));
+
+        var result = userService.getRoutesByName("someWhere");
+
+        assertEquals(List.of(route), result.routes());
+    }
+
+    @Test
+    void getRoutesByName_nameNotExist_returnEmptyList() {
+        when(routeMapper.getAllRoutesByName("someWhereDoesntExist")).thenReturn(List.of());
+
+        var result = userService.getRoutesByName("someWhereDoesntExist");
+
+        assertEquals(0, result.routes().size());
     }
 }
