@@ -10,6 +10,9 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
+import com.baomidou.mybatisplus.annotation.TableField;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -22,7 +25,9 @@ public class Booking {
     private Long tripId;
     private Long boardingStopId;
     private Long dropOffStopId;
-    private LocalDateTime createdAt;
     private Integer seats;
     private BookingStatus status;
+    private LocalDateTime createdAt;
+    @TableField(updateStrategy = FieldStrategy.NEVER)
+    private LocalDateTime updatedAt;
 }

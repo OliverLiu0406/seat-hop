@@ -32,7 +32,7 @@ public class StopServiceTests {
     StopService stopService;
 
     private Stop addStop(Long id, String name, BigDecimal lat, BigDecimal lon) {
-        Stop stop = new Stop(id, name, lat, lon);
+        Stop stop = new Stop(id, name, lat, lon, null, null);
         stopMapper.insert(stop);
         return stop;
     }

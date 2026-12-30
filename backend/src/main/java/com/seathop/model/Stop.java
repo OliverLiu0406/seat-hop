@@ -1,8 +1,11 @@
 package com.seathop.model;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 
@@ -20,4 +23,7 @@ public class Stop {
     private String name;
     private BigDecimal latitude;
     private BigDecimal longitude;
+    private LocalDateTime createdAt;
+    @TableField(updateStrategy = FieldStrategy.NEVER)
+    private LocalDateTime updatedAt;
 }
