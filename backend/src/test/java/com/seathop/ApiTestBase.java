@@ -19,17 +19,19 @@ import com.seathop.security.JwtService;
 @Transactional
 public abstract class ApiTestBase {
     @Autowired
+    protected MockMvc mockMvc;
+    @Autowired
+    protected JwtService jwtService;
+    @Autowired
+    protected PasswordEncoder passwordEncoder;
+    @Autowired
     protected UserMapper userMapper;
     @Autowired
     protected StopMapper stopMapper;
     @Autowired
     protected RouteMapper routeMapper;
     @Autowired
-    protected PasswordEncoder passwordEncoder;
-    @Autowired
-    protected MockMvc mockMvc;
-    @Autowired
-    protected JwtService jwtService;
+    protected RouteStopMapper routeStopMapper;
 
     protected String getTokenFor(Long id, Role role) {
         User user = new User();
