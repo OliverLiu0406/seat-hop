@@ -126,8 +126,9 @@ public class UserController {
      * @param req GetRouteStopsRequest(routeId)
      * @return GetRouteStopsRespond(List<RouteStop>)
      */
-    @GetMapping("/route-stops")
-    public ResponseEntity<GetRouteStopsRespond> getAllRouteStopsFromGivenRoute(@Valid GetRouteStopsRequest req) {
-        return ResponseEntity.ok(userService.getAllRouteStopsFromGivenRoute(req));
+    @GetMapping("/route-stops/{routeId}")
+    public ResponseEntity<GetRouteStopsRespond> getAllRouteStopsFromGivenRoute(
+            @Valid @PathVariable Long routeId) {
+        return ResponseEntity.ok(userService.getAllRouteStopsFromGivenRoute(routeId));
     }
 }
