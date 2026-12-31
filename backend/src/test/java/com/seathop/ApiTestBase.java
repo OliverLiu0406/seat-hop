@@ -13,6 +13,8 @@ import com.seathop.mapper.*;
 import com.seathop.model.*;
 import com.seathop.security.JwtService;
 
+import tools.jackson.databind.json.JsonMapper;
+
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -20,6 +22,8 @@ import com.seathop.security.JwtService;
 public abstract class ApiTestBase {
     @Autowired
     protected MockMvc mockMvc;
+    @Autowired
+    protected JsonMapper jsonMapper;
     @Autowired
     protected JwtService jwtService;
     @Autowired

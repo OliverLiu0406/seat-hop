@@ -180,9 +180,9 @@ public class UserService {
         return new GetRoutesRespond(routeMapper.getAllRoutesByName(name));
     }
 
-    public GetRouteStopsRespond getAllRouteStopsFromGivenRoute(GetRouteStopsRequest req) {
-        if (routeMapper.getRouteById(req.routeId()) == null)
+    public GetRouteStopsRespond getAllRouteStopsFromGivenRoute(Long routeId) {
+        if (routeMapper.getRouteById(routeId) == null)
             throw new BusinessException(HttpStatus.NOT_FOUND, "Route not found");
-        return new GetRouteStopsRespond(routeStopMapper.getAllRouteStops(req.routeId()));
+        return new GetRouteStopsRespond(routeStopMapper.getAllRouteStops(routeId));
     }
 }
