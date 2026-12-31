@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import com.seathop.dto.*;
 import com.seathop.exception.BusinessException;
 import com.seathop.mapper.RouteMapper;
+import com.seathop.mapper.RouteStopMapper;
 import com.seathop.mapper.StopMapper;
 import com.seathop.mapper.UserMapper;
 import com.seathop.model.Role;
@@ -22,16 +23,19 @@ public class UserService {
     private final UserMapper userMapper;
     private final StopMapper stopMapper;
     private final RouteMapper routeMapper;
+    private final RouteStopMapper routeStopMapper;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
 
     public UserService(UserMapper userMapper, StopMapper stopMapper, RouteMapper routeMapper,
+            RouteStopMapper routeStopMapper,
             PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager, JwtService jwtService) {
         this.userMapper = userMapper;
         this.stopMapper = stopMapper;
         this.routeMapper = routeMapper;
+        this.routeStopMapper = routeStopMapper;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
@@ -174,5 +178,11 @@ public class UserService {
 
     public GetRoutesRespond getRoutesByName(String name) {
         return new GetRoutesRespond(routeMapper.getAllRoutesByName(name));
+    }
+
+    public GetRouteStopsRespond getAllRouteStopsFromGivenRoute(GetRouteStopsRequest req) {
+        if (routeMapper.getRouteById(req.routeId()) == null)
+            throw new BusinessException(HttpStatus.NOT_FOUND, "Route not found");
+        return new GetRouteStopsRespond(routeStopMapper.getAllRouteStops(req.routeId()));
     }
 }

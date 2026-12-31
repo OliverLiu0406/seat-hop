@@ -16,13 +16,13 @@ public interface StopMapper extends BaseMapper<Stop> {
     boolean isLatLonExist(@Param("latitude") BigDecimal latitude, @Param("longitude") BigDecimal longitude);
 
     @Select("SELECT * FROM stops WHERE name = #{name}")
-    List<Stop> findStopByName(String name);
+    List<Stop> getStopByName(String name);
 
     @Select("SELECT * FROM stops WHERE id = #{id}")
-    Stop findStopById(Long id);
+    Stop getStopById(Long id);
 
     @Select("SELECT id FROM stops WHERE name = #{name}")
-    List<Long> findIdByName(String name);
+    List<Long> getIdByName(String name);
 
     @Update("UPDATE stops SET name = #{name} WHERE id = #{id}")
     int updateName(@Param("id") Long id, @Param("name") String name);

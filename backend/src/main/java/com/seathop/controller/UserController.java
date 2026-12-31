@@ -91,10 +91,11 @@ public class UserController {
     /**
      * Get stops by name from database (include stops with same name)
      * 
+     * @param name stop name
      * @return GetStopsRespond(List<Stop>)
      */
     @GetMapping("/stops/{name}")
-    public ResponseEntity<GetStopsRespond> getStopsByName(@PathVariable String name) {
+    public ResponseEntity<GetStopsRespond> getStopsByName(@Valid @PathVariable String name) {
         return ResponseEntity.ok(userService.getStopsByName(name));
     }
 
@@ -111,11 +112,22 @@ public class UserController {
     /**
      * Get routes by name from database (include routes with same name)
      * 
+     * @param name route name
      * @return GetRoutesRespond(List<Route>)
      */
     @GetMapping("/routes/{name}")
-    public ResponseEntity<GetRoutesRespond> getRoutesByName(@PathVariable String name) {
+    public ResponseEntity<GetRoutesRespond> getRoutesByName(@Valid @PathVariable String name) {
         return ResponseEntity.ok(userService.getRoutesByName(name));
     }
 
+    /**
+     * Get all stops from a given route
+     * 
+     * @param req GetRouteStopsRequest(routeId)
+     * @return GetRouteStopsRespond(List<RouteStop>)
+     */
+    @GetMapping("/route-stops")
+    public ResponseEntity<GetRouteStopsRespond> getAllRouteStopsFromGivenRoute(@Valid GetRouteStopsRequest req) {
+        return ResponseEntity.ok(userService.getAllRouteStopsFromGivenRoute(req));
+    }
 }

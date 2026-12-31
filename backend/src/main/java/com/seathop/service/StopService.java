@@ -39,7 +39,7 @@ public class StopService {
         String newName = req.name();
         BigDecimal newLat = req.latitude();
         BigDecimal newLon = req.longitude();
-        Stop stop = stopMapper.findStopById(req.id());
+        Stop stop = stopMapper.getStopById(req.id());
 
         if (stop == null)
             throw new BusinessException(HttpStatus.NOT_FOUND, "Stop Not Found");
@@ -59,7 +59,7 @@ public class StopService {
     }
 
     public void deleteStop(DeleteStopRequest req) {
-        Stop stop = stopMapper.findStopById(req.id());
+        Stop stop = stopMapper.getStopById(req.id());
         if (stop == null)
             throw new BusinessException(HttpStatus.NOT_FOUND, "Stop not found");
 

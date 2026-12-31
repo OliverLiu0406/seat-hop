@@ -75,7 +75,7 @@ public class StopServiceTests {
         when(stopMapper.updateName(9L, "newStop")).thenReturn(1);
         when(stopMapper.updateLatitude(9L, new BigDecimal(88))).thenReturn(1);
         when(stopMapper.updateLongitude(9L, new BigDecimal(99))).thenReturn(1);
-        when(stopMapper.findStopById(9L)).thenReturn(stop);
+        when(stopMapper.getStopById(9L)).thenReturn(stop);
 
         stopService.modifyStop(req);
 
@@ -90,7 +90,7 @@ public class StopServiceTests {
         ModifyStopRequest req = new ModifyStopRequest(9L, "newStop", null, null);
 
         when(stopMapper.updateName(9L, "newStop")).thenReturn(1);
-        when(stopMapper.findStopById(9L)).thenReturn(stop);
+        when(stopMapper.getStopById(9L)).thenReturn(stop);
 
         stopService.modifyStop(req);
 
@@ -104,7 +104,7 @@ public class StopServiceTests {
         Stop stop = addStop(9L, "anotherStop", new BigDecimal(88), new BigDecimal(99));
         ModifyStopRequest req = new ModifyStopRequest(9L, null, new BigDecimal(12), new BigDecimal(123));
 
-        when(stopMapper.findStopById(9L)).thenReturn(stop);
+        when(stopMapper.getStopById(9L)).thenReturn(stop);
         when(stopMapper.isLatLonExist(new BigDecimal(12), new BigDecimal(123))).thenReturn(true);
 
         assertThrows(BusinessException.class, () -> stopService.modifyStop(req));
@@ -118,7 +118,7 @@ public class StopServiceTests {
     void deleteStop_stopExist_deleteSuccess() {
         Stop stop = addStop(9L, "somewhere", new BigDecimal(88), new BigDecimal(99));
         DeleteStopRequest req = new DeleteStopRequest(9L);
-        when(stopMapper.findStopById(9L)).thenReturn(stop);
+        when(stopMapper.getStopById(9L)).thenReturn(stop);
 
         stopService.deleteStop(req);
 
@@ -128,7 +128,7 @@ public class StopServiceTests {
     @Test
     void deleteStop_stopNotExist_throwException() {
         DeleteStopRequest req = new DeleteStopRequest(9L);
-        when(stopMapper.findStopById(9L)).thenReturn(null);
+        when(stopMapper.getStopById(9L)).thenReturn(null);
 
         assertThrows(BusinessException.class, () -> stopService.deleteStop(req));
 
