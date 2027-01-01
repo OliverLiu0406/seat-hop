@@ -80,10 +80,10 @@ public class RouteStopApiTest extends ApiTestBase {
         RouteStopItem item2 = new RouteStopItem(stopBId, 10);
         RouteStopItem item3 = new RouteStopItem(stopEId, 25);
         List<RouteStopItem> items = List.of(item1, item2, item3);
-        CreateNewRouteStopRequest req = new CreateNewRouteStopRequest(routeAId, items, null, null);
+        CreateNewRouteStopRequest req = new CreateNewRouteStopRequest(items, null, null);
         String token = getTokenFor(9L, Role.ADMIN);
 
-        mockMvc.perform(post("/api/admin/route-stops/route-stop").header("Authorization", "Bearer " + token)
+        mockMvc.perform(post("/api/admin/routes/{routeId}/stops", routeAId).header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(jsonMapper.writeValueAsString(req)))
                 .andExpect(status().isNoContent());
@@ -103,10 +103,10 @@ public class RouteStopApiTest extends ApiTestBase {
         RouteStopItem item2 = new RouteStopItem(stopCId, 10);
         RouteStopItem item3 = new RouteStopItem(-999L, 25);
         List<RouteStopItem> items = List.of(item1, item2, item3);
-        CreateNewRouteStopRequest req = new CreateNewRouteStopRequest(routeAId, items, null, null);
+        CreateNewRouteStopRequest req = new CreateNewRouteStopRequest(items, null, null);
         String token = getTokenFor(9L, Role.ADMIN);
 
-        mockMvc.perform(post("/api/admin/route-stops/route-stop").header("Authorization", "Bearer " + token)
+        mockMvc.perform(post("/api/admin/routes/{routeId}/stops", routeAId).header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(jsonMapper.writeValueAsString(req)))
                 .andExpect(status().isNotFound());
@@ -118,10 +118,10 @@ public class RouteStopApiTest extends ApiTestBase {
         RouteStopItem item2 = new RouteStopItem(stopCId, 10);
         RouteStopItem item3 = new RouteStopItem(stopGId, 25);
         List<RouteStopItem> items = List.of(item1, item2, item3);
-        CreateNewRouteStopRequest req = new CreateNewRouteStopRequest(-999L, items, null, null);
+        CreateNewRouteStopRequest req = new CreateNewRouteStopRequest(items, null, null);
         String token = getTokenFor(9L, Role.ADMIN);
 
-        mockMvc.perform(post("/api/admin/route-stops/route-stop").header("Authorization", "Bearer " + token)
+        mockMvc.perform(post("/api/admin/routes/{routeId}/stops", -999L).header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(jsonMapper.writeValueAsString(req)))
                 .andExpect(status().isNotFound());
@@ -133,10 +133,10 @@ public class RouteStopApiTest extends ApiTestBase {
         RouteStopItem item1 = new RouteStopItem(stopCId, 80);
         RouteStopItem item2 = new RouteStopItem(stopGId, 90);
         List<RouteStopItem> items = List.of(item1, item2);
-        CreateNewRouteStopRequest req = new CreateNewRouteStopRequest(routeBId, items, stopDId, null);
+        CreateNewRouteStopRequest req = new CreateNewRouteStopRequest(items, stopDId, null);
         String token = getTokenFor(9L, Role.ADMIN);
 
-        mockMvc.perform(post("/api/admin/route-stops/route-stop").header("Authorization", "Bearer " + token)
+        mockMvc.perform(post("/api/admin/routes/{routeId}/stops", routeBId).header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(jsonMapper.writeValueAsString(req)))
                 .andExpect(status().isNoContent());
@@ -162,10 +162,10 @@ public class RouteStopApiTest extends ApiTestBase {
         RouteStopItem item1 = new RouteStopItem(stopCId, 80);
         RouteStopItem item2 = new RouteStopItem(stopGId, 90);
         List<RouteStopItem> items = List.of(item1, item2);
-        CreateNewRouteStopRequest req = new CreateNewRouteStopRequest(routeAId, items, null, stopDId);
+        CreateNewRouteStopRequest req = new CreateNewRouteStopRequest(items, null, stopDId);
         String token = getTokenFor(9L, Role.ADMIN);
 
-        mockMvc.perform(post("/api/admin/route-stops/route-stop").header("Authorization", "Bearer " + token)
+        mockMvc.perform(post("/api/admin/routes/{routeId}/stops", routeAId).header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(jsonMapper.writeValueAsString(req)))
                 .andExpect(status().isNoContent());
@@ -191,10 +191,10 @@ public class RouteStopApiTest extends ApiTestBase {
         RouteStopItem item1 = new RouteStopItem(stopCId, 80);
         RouteStopItem item2 = new RouteStopItem(stopGId, 90);
         List<RouteStopItem> items = List.of(item1, item2);
-        CreateNewRouteStopRequest req = new CreateNewRouteStopRequest(routeAId, items, stopBId, stopDId);
+        CreateNewRouteStopRequest req = new CreateNewRouteStopRequest(items, stopBId, stopDId);
         String token = getTokenFor(9L, Role.ADMIN);
 
-        mockMvc.perform(post("/api/admin/route-stops/route-stop").header("Authorization", "Bearer " + token)
+        mockMvc.perform(post("/api/admin/routes/{routeId}/stops", routeAId).header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(jsonMapper.writeValueAsString(req)))
                 .andExpect(status().isBadRequest());
@@ -206,10 +206,10 @@ public class RouteStopApiTest extends ApiTestBase {
         RouteStopItem item1 = new RouteStopItem(stopCId, 80);
         RouteStopItem item2 = new RouteStopItem(stopGId, 90);
         List<RouteStopItem> items = List.of(item1, item2);
-        CreateNewRouteStopRequest req = new CreateNewRouteStopRequest(routeAId, items, null, null);
+        CreateNewRouteStopRequest req = new CreateNewRouteStopRequest(items, null, null);
         String token = getTokenFor(9L, Role.SUPER_ADMIN);
 
-        mockMvc.perform(post("/api/admin/route-stops/route-stop").header("Authorization", "Bearer " + token)
+        mockMvc.perform(post("/api/admin/routes/{routeId}/stops", routeAId).header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(jsonMapper.writeValueAsString(req)))
                 .andExpect(status().isNoContent());
@@ -221,10 +221,10 @@ public class RouteStopApiTest extends ApiTestBase {
         RouteStopItem item1 = new RouteStopItem(stopCId, 80);
         RouteStopItem item2 = new RouteStopItem(stopGId, 90);
         List<RouteStopItem> items = List.of(item1, item2);
-        CreateNewRouteStopRequest req = new CreateNewRouteStopRequest(routeAId, items, null, null);
+        CreateNewRouteStopRequest req = new CreateNewRouteStopRequest(items, null, null);
         String token = getTokenFor(9L, Role.DRIVER);
 
-        mockMvc.perform(post("/api/admin/route-stops/route-stop").header("Authorization", "Bearer " + token)
+        mockMvc.perform(post("/api/admin/routes/{routeId}/stops", routeAId).header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(jsonMapper.writeValueAsString(req)))
                 .andExpect(status().isForbidden());
@@ -236,10 +236,10 @@ public class RouteStopApiTest extends ApiTestBase {
         RouteStopItem item1 = new RouteStopItem(stopCId, 80);
         RouteStopItem item2 = new RouteStopItem(stopGId, 90);
         List<RouteStopItem> items = List.of(item1, item2);
-        CreateNewRouteStopRequest req = new CreateNewRouteStopRequest(routeAId, items, null, null);
+        CreateNewRouteStopRequest req = new CreateNewRouteStopRequest(items, null, null);
         String token = getTokenFor(9L, Role.PASSENGER);
 
-        mockMvc.perform(post("/api/admin/route-stops/route-stop").header("Authorization", "Bearer " + token)
+        mockMvc.perform(post("/api/admin/routes/{routeId}/stops", routeAId).header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(jsonMapper.writeValueAsString(req)))
                 .andExpect(status().isForbidden());
@@ -254,7 +254,7 @@ public class RouteStopApiTest extends ApiTestBase {
         addRouteStops(routeAId, stopAId, stopBId, stopCId, stopDId, stopEId, stopFId, stopGId);
         String token = getTokenFor(9L, Role.ADMIN);
 
-        mockMvc.perform(delete("/api/admin/route-stops/routes/{routId}/stops/{stopId}", routeAId, stopCId)
+        mockMvc.perform(delete("/api/admin/routes/{routeId}/stops/{stopId}", routeAId, stopCId)
                 .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNoContent());
 
@@ -279,7 +279,7 @@ public class RouteStopApiTest extends ApiTestBase {
         addRouteStops(routeAId, stopAId, stopBId, stopCId, stopDId, stopEId, stopFId, stopGId);
         String token = getTokenFor(9L, Role.ADMIN);
 
-        mockMvc.perform(delete("/api/admin/route-stops/routes/{routId}/stops/{stopId}", routeBId, stopCId)
+        mockMvc.perform(delete("/api/admin/routes/{routeId}/stops/{stopId}", routeBId, stopCId)
                 .header("Authorization", "Bearer " + token)).andExpect(status().isNotFound());
 
         List<RouteStop> routeStops = routeStopMapper.getAllRouteStops(routeAId);
@@ -291,7 +291,7 @@ public class RouteStopApiTest extends ApiTestBase {
         addRouteStops(routeAId, stopAId, stopBId, stopCId, stopEId, stopFId, stopGId);
         String token = getTokenFor(9L, Role.ADMIN);
 
-        mockMvc.perform(delete("/api/admin/route-stops/routes/{routId}/stops/{stopId}", routeAId, stopDId)
+        mockMvc.perform(delete("/api/admin/routes/{routeId}/stops/{stopId}", routeAId, stopDId)
                 .header("Authorization", "Bearer " + token)).andExpect(status().isNotFound());
 
         List<RouteStop> routeStops = routeStopMapper.getAllRouteStops(routeAId);
@@ -303,7 +303,7 @@ public class RouteStopApiTest extends ApiTestBase {
         addRouteStops(routeAId, stopAId, stopBId, stopCId, stopDId, stopEId, stopFId, stopGId);
         String token = getTokenFor(9L, Role.SUPER_ADMIN);
 
-        mockMvc.perform(delete("/api/admin/route-stops/routes/{routId}/stops/{stopId}", routeAId, stopDId)
+        mockMvc.perform(delete("/api/admin/routes/{routeId}/stops/{stopId}", routeAId, stopDId)
                 .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNoContent());
 
@@ -316,7 +316,7 @@ public class RouteStopApiTest extends ApiTestBase {
         addRouteStops(routeAId, stopAId, stopBId, stopCId, stopDId, stopEId, stopFId, stopGId);
         String token = getTokenFor(9L, Role.DRIVER);
 
-        mockMvc.perform(delete("/api/admin/route-stops/routes/{routId}/stops/{stopId}", routeAId, stopDId)
+        mockMvc.perform(delete("/api/admin/routes/{routeId}/stops/{stopId}", routeAId, stopDId)
                 .header("Authorization", "Bearer " + token))
                 .andExpect(status().isForbidden());
 
@@ -329,7 +329,7 @@ public class RouteStopApiTest extends ApiTestBase {
         addRouteStops(routeAId, stopAId, stopBId, stopCId, stopDId, stopEId, stopFId, stopGId);
         String token = getTokenFor(9L, Role.PASSENGER);
 
-        mockMvc.perform(delete("/api/admin/route-stops/routes/{routId}/stops/{stopId}", routeAId, stopDId)
+        mockMvc.perform(delete("/api/admin/routes/{routeId}/stops/{stopId}", routeAId, stopDId)
                 .header("Authorization", "Bearer " + token))
                 .andExpect(status().isForbidden());
 
@@ -346,7 +346,7 @@ public class RouteStopApiTest extends ApiTestBase {
         addRouteStops(routeAId, stopAId, stopBId, stopCId, stopDId, stopEId, stopFId, stopGId);
         String token = getTokenFor(9L, Role.ADMIN);
 
-        mockMvc.perform(get("/api/users/route-stops/{routeId}", routeAId).header("Authorization", "Bearer " + token))
+        mockMvc.perform(get("/api/routes/{routeId}/stops", routeAId).header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.stops.length()").value(7))
                 .andExpect(jsonPath("$.stops[0].stopId").value(stopAId))
@@ -360,7 +360,7 @@ public class RouteStopApiTest extends ApiTestBase {
         addRouteStops(routeAId, stopAId, stopBId, stopCId, stopDId, stopEId, stopFId, stopGId);
         String token = getTokenFor(9L, Role.ADMIN);
 
-        mockMvc.perform(get("/api/users/route-stops/{routeId}", -999L).header("Authorization", "Bearer " + token))
+        mockMvc.perform(get("/api/routes/{routeId}/stops", -999L).header("Authorization", "Bearer " + token))
                 .andExpect(status().isNotFound());
     }
 
@@ -369,7 +369,7 @@ public class RouteStopApiTest extends ApiTestBase {
         addRouteStops(routeAId, stopAId, stopBId, stopCId, stopDId, stopEId, stopFId, stopGId);
         String token = getTokenFor(9L, Role.PASSENGER);
 
-        mockMvc.perform(get("/api/users/route-stops/{routeId}", routeAId).header("Authorization", "Bearer " + token))
+        mockMvc.perform(get("/api/routes/{routeId}/stops", routeAId).header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.stops.length()").value(7))
                 .andExpect(jsonPath("$.stops[0].stopId").value(stopAId))

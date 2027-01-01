@@ -38,4 +38,7 @@ public interface RouteStopMapper extends BaseMapper<RouteStop> {
 
     @Select("SELECT * FROM route_stops WHERE route_id = #{routeId} ORDER BY sequence ASC")
     List<RouteStop> getAllRouteStops(Long routeId);
+
+    @Delete("DELETE FROM route_stops WHERE route_id = #{routeId}")
+    int deleteRouteStopsByRouteId(Long routeId);
 }
