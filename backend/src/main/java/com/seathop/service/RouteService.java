@@ -4,7 +4,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import com.seathop.dto.CreateRouteRequest;
-import com.seathop.dto.DeleteRouteRequest;
 import com.seathop.dto.ModifyRouteRequest;
 import com.seathop.exception.BusinessException;
 import com.seathop.mapper.RouteMapper;
@@ -35,11 +34,11 @@ public class RouteService {
         routeMapper.updateRouteName(req.id(), req.name());
     }
 
-    public void deleteRoute(DeleteRouteRequest req) {
-        Route route = routeMapper.getRouteById(req.id());
+    public void deleteRoute(Long id) {
+        Route route = routeMapper.getRouteById(id);
         if (route == null)
             throw new BusinessException(HttpStatus.NOT_FOUND, "Route not found");
 
-        routeMapper.deleteById(req.id());
+        routeMapper.deleteById(id);
     }
 }

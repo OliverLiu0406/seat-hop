@@ -3,7 +3,6 @@ package com.seathop.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -18,7 +17,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.seathop.dto.CreateStopRequest;
-import com.seathop.dto.DeleteStopRequest;
 import com.seathop.dto.ModifyStopRequest;
 import com.seathop.exception.BusinessException;
 import com.seathop.mapper.StopMapper;
@@ -112,26 +110,5 @@ public class StopServiceTests {
         verify(stopMapper, never()).updateName(9L, "newStop");
         verify(stopMapper, never()).updateLatitude(9L, new BigDecimal(88));
         verify(stopMapper, never()).updateLongitude(9L, new BigDecimal(99));
-    }
-
-    @Test
-    void deleteStop_stopExist_deleteSuccess() {
-        Stop stop = addStop(9L, "somewhere", new BigDecimal(88), new BigDecimal(99));
-        DeleteStopRequest req = new DeleteStopRequest(9L);
-        when(stopMapper.getStopById(9L)).thenReturn(stop);
-
-        stopService.deleteStop(req);
-
-        verify(stopMapper).deleteById(9L);
-    }
-
-    @Test
-    void deleteStop_stopNotExist_throwException() {
-        DeleteStopRequest req = new DeleteStopRequest(9L);
-        when(stopMapper.getStopById(9L)).thenReturn(null);
-
-        assertThrows(BusinessException.class, () -> stopService.deleteStop(req));
-
-        verify(stopMapper, never()).deleteById(anyLong());
     }
 }

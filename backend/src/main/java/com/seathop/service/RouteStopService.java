@@ -5,7 +5,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.seathop.dto.CreateNewRouteStopRequest;
-import com.seathop.dto.RemoveStopFromRouteRequest;
 import com.seathop.dto.RouteStopItem;
 import com.seathop.exception.BusinessException;
 import com.seathop.mapper.RouteMapper;
@@ -79,11 +78,11 @@ public class RouteStopService {
     }
 
     @Transactional
-    public void removeStopFromRoute(RemoveStopFromRouteRequest req) {
-        if (!routeStopMapper.isStopInRoute(req.routeId(), req.stopId()))
+    public void removeStopFromRoute(Long routeId, Long stopId) {
+        if (!routeStopMapper.isStopInRoute(routeId, stopId))
             throw new BusinessException(HttpStatus.NOT_FOUND, "Stop not found in route");
-        int targetSequence = routeStopMapper.getSequence(req.routeId(), req.stopId());
-        routeStopMapper.removeStopFromRoute(req.routeId(), req.stopId());
-        routeStopMapper.shiftForward(req.routeId(), targetSequence);
+        int targetSequence = routeStopMapper.getSequence(routeId, stopId);
+        routeStopMapper.removeStopFromRoute(routeId, stopId);
+        routeStopMapper.shiftForward(routeId, targetSequence);
     }
 }

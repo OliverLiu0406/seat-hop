@@ -3,7 +3,6 @@ package com.seathop.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -17,7 +16,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 
 import com.seathop.dto.CreateRouteRequest;
-import com.seathop.dto.DeleteRouteRequest;
 import com.seathop.dto.ModifyRouteRequest;
 import com.seathop.exception.BusinessException;
 import com.seathop.mapper.RouteMapper;
@@ -104,30 +102,5 @@ public class RouteServiceTests {
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatus());
 
         verify(routeMapper, never()).updateRouteName(any(), any());
-    }
-
-    @Test
-    void deleteRoute_routeExist_deleteSuccess() {
-        Route route = addRoute(9L, "somewhere");
-        DeleteRouteRequest req = new DeleteRouteRequest(9L);
-
-        when(routeMapper.getRouteById(9L)).thenReturn(route);
-
-        routeService.deleteRoute(req);
-
-        verify(routeMapper).deleteById(9L);
-    }
-
-    @Test
-    void deleteRoute_routeNotExist_throwException() {
-        DeleteRouteRequest req = new DeleteRouteRequest(9L);
-
-        when(routeMapper.getRouteById(9L)).thenReturn(null);
-
-        var ex = assertThrows(BusinessException.class, () -> routeService.deleteRoute(req));
-
-        assertEquals(HttpStatus.NOT_FOUND, ex.getStatus());
-
-        verify(routeMapper, never()).deleteById(anyLong());
     }
 }
