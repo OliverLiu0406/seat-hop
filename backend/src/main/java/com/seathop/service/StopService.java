@@ -2,6 +2,8 @@ package com.seathop.service;
 
 import java.math.BigDecimal;
 
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -35,34 +37,46 @@ public class StopService {
         stopMapper.insert(stop);
     }
 
-    public void modifyStop(ModifyStopRequest req) {
+    public void modifyStop(Long stopId, ModifyStopRequest req) {
         String newName = req.name();
         BigDecimal newLat = req.latitude();
         BigDecimal newLon = req.longitude();
-        Stop stop = stopMapper.getStopById(req.id());
+        Stop targetStop = stopMapper.getStopById(stopId);
 
-        if (stop == null)
+        if (targetStop == null)
             throw new BusinessException(HttpStatus.NOT_FOUND, "Stop Not Found");
-        if (newLat != null && newLon != null && stopMapper.isLatLonExist(newLat, newLon) == true)
-            throw new BusinessException(HttpStatus.CONFLICT, "Latitude and longtitude exist");
-        if (newLat != null && newLon == null && stopMapper.isLatLonExist(newLat, stop.getLongitude()) == true)
-            throw new BusinessException(HttpStatus.CONFLICT, "Latitude and longtitude exist");
-        if (newLat == null && newLon != null && stopMapper.isLatLonExist(stop.getLatitude(), newLon) == true)
-            throw new BusinessException(HttpStatus.CONFLICT, "Latitude and longtitude exist");
+        if (newName == null && newLat == null && newLon == null)
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "No fields to update");
 
-        if (newName != null)
-            stopMapper.updateName(req.id(), newName);
-        if (newLat != null)
-            stopMapper.updateLatitude(req.id(), newLat);
-        if (newLon != null)
-            stopMapper.updateLongitude(req.id(), newLon);
+        Stop stop = new Stop();
+        stop.setId(stopId);
+        stop.setLatitude(newLat);
+        stop.setLongitude(newLon);
+        stop.setName(newName);
+
+        try {
+            stopMapper.updateById(stop);
+        } catch (DuplicateKeyException e) {
+            throw new BusinessException(HttpStatus.CONFLICT, "Latitude and longitude already exist");
+        }
     }
 
-    public void deleteStop(Long id) {
-        Stop stop = stopMapper.getStopById(id);
+    public void deleteStop(Long stopId) {
+        Stop stop = stopMapper.getStopById(stopId);
         if (stop == null)
             throw new BusinessException(HttpStatus.NOT_FOUND, "Stop not found");
+        try {
+            stopMapper.deleteById(stopId);
+        } catch (DataIntegrityViolationException e) {
+            throw new BusinessException(HttpStatus.CONFLICT, "Stop is in some routes");
+        }
+    }
 
-        stopMapper.deleteById(id);
+    public GetStopsResponse getAllStops() {
+        return new GetStopsResponse(stopMapper.getAllStops());
+    }
+
+    public GetStopsResponse getStopsByName(String name) {
+        return new GetStopsResponse(stopMapper.getAllStopsByName(name));
     }
 }

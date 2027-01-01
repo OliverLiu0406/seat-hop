@@ -1,115 +1,42 @@
 package com.seathop.service;
 
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.seathop.dto.*;
 import com.seathop.exception.BusinessException;
-import com.seathop.mapper.RouteMapper;
-import com.seathop.mapper.RouteStopMapper;
-import com.seathop.mapper.StopMapper;
 import com.seathop.mapper.UserMapper;
 import com.seathop.model.Role;
 import com.seathop.model.User;
-import com.seathop.security.JwtService;
 import com.seathop.util.SeathopUtils;
 
 @Service
 public class UserService {
     private final UserMapper userMapper;
-    private final StopMapper stopMapper;
-    private final RouteMapper routeMapper;
-    private final RouteStopMapper routeStopMapper;
     private final PasswordEncoder passwordEncoder;
-    private final AuthenticationManager authenticationManager;
-    private final JwtService jwtService;
 
-    public UserService(UserMapper userMapper, StopMapper stopMapper, RouteMapper routeMapper,
-            RouteStopMapper routeStopMapper,
-            PasswordEncoder passwordEncoder,
-            AuthenticationManager authenticationManager, JwtService jwtService) {
+    public UserService(UserMapper userMapper,
+            PasswordEncoder passwordEncoder) {
         this.userMapper = userMapper;
-        this.stopMapper = stopMapper;
-        this.routeMapper = routeMapper;
-        this.routeStopMapper = routeStopMapper;
         this.passwordEncoder = passwordEncoder;
-        this.authenticationManager = authenticationManager;
-        this.jwtService = jwtService;
     }
 
-    /**
-     * Register new user(Passanger), hash passowrd and save it.
-     * 
-     * @param userInfo email, raw password
-     * @return LoginResponse(token, role, username)
-     */
-    public LoginOrRegisterResponse addNewPassenger(LoginOrRegisterRequest userInfo) {
-        if (userMapper.isEmailExist(userInfo.email()))
-            throw new BusinessException(HttpStatus.CONFLICT, "Email has already registered");
-        User newUser = new User();
-        newUser.setEmail(userInfo.email());
-        newUser.setPasswordHash(passwordEncoder.encode(userInfo.password()));
-        newUser.setUsername("user_" + SeathopUtils.randomString(8)); // default username: "user_(random 8 chars)"
-        newUser.setRole(Role.PASSENGER);
-        newUser.setNoShowCount(0);
-        newUser.setTokenVersion(0);
-        userMapper.insert(newUser);
-        IssuedToken issuedToken = jwtService.generateToken(newUser.getId(), newUser.getRole().toString(),
-                newUser.getTokenVersion());
-        String token = issuedToken.token();
-        Long exp = issuedToken.exp();
-        return new LoginOrRegisterResponse(token, newUser.getRole().toString(), newUser.getUsername(), exp);
-    }
+    public void updateUserInfo(Long userId, UpdateUserInfoRequest req) {
+        if (req.newUsername() == null && req.newEmail() == null)
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "No fields to update");
 
-    /**
-     * validate a sign in request
-     * 
-     * @param req
-     * @return LoginResponse(token, role, username) or 401 if failed
-     */
-    public LoginOrRegisterResponse validateUserSignIn(LoginOrRegisterRequest req) throws BusinessException {
+        User user = new User();
+        user.setId(userId);
+        user.setUsername(req.newUsername());
+        user.setEmail(req.newEmail());
+
         try {
-            authenticationManager
-                    .authenticate(UsernamePasswordAuthenticationToken.unauthenticated(req.email(), req.password()));
-        } catch (AuthenticationException e) {
-            throw new BusinessException(HttpStatus.UNAUTHORIZED, "Wrong email or password");
-        }
-        User user = userMapper.getUserByEmail(req.email());
-        IssuedToken issuedToken = jwtService.generateToken(user.getId(), user.getRole().toString(),
-                user.getTokenVersion());
-        String token = issuedToken.token();
-        Long exp = issuedToken.exp();
-        return new LoginOrRegisterResponse(token, user.getRole().toString(), user.getUsername(), exp);
-    }
-
-    public void updateUserInfo(Long id, UpdateUserInfoRequest req) {
-        // update both username and email
-        if (req.newUsername() != null && req.newEmail() != null) {
-            if (userMapper.isUsernameExist(req.newUsername()))
-                throw new BusinessException(HttpStatus.CONFLICT, "Username has already taken");
-            else if (userMapper.isEmailExist(req.newEmail()))
-                throw new BusinessException(HttpStatus.CONFLICT, "Email has already taken");
-            else {
-                userMapper.updateUsername(id, req.newUsername());
-                userMapper.updateUserEmail(id, req.newEmail());
-            }
-        }
-        // update username or email
-        else {
-            if (req.newUsername() != null)
-                if (!userMapper.isUsernameExist(req.newUsername()))
-                    userMapper.updateUsername(id, req.newUsername());
-                else
-                    throw new BusinessException(HttpStatus.CONFLICT, "Username has already taken");
-            if (req.newEmail() != null)
-                if (!userMapper.isEmailExist(req.newEmail()))
-                    userMapper.updateUserEmail(id, req.newEmail());
-                else
-                    throw new BusinessException(HttpStatus.CONFLICT, "Email has already taken");
+            if (userMapper.updateById(user) == 0)
+                throw new BusinessException(HttpStatus.NOT_FOUND, "User not found");
+        } catch (DuplicateKeyException e) {
+            throw new BusinessException(HttpStatus.CONFLICT, "Conflict request (email/username has already in use)");
         }
     }
 
@@ -139,10 +66,10 @@ public class UserService {
         userMapper.insert(driver);
     }
 
-    public void updatePassword(Long id, UpdatePasswordRequest req) {
+    public void updatePassword(Long userId, UpdatePasswordRequest req) {
         String oldPassword = req.oldPassword();
         String newPassword = req.newPassword();
-        String oldPasswordHash = userMapper.getPasswordHash(id);
+        String oldPasswordHash = userMapper.getPasswordHash(userId);
         if (oldPasswordHash == null) {
             throw new BusinessException(HttpStatus.NOT_FOUND, "User not found");
         }
@@ -152,37 +79,15 @@ public class UserService {
         if (passwordEncoder.matches(newPassword, oldPasswordHash)) {
             throw new BusinessException(HttpStatus.BAD_REQUEST, "Passwords cannot be same");
         }
-        userMapper.updatePassword(id, passwordEncoder.encode(newPassword));
+        userMapper.updatePassword(userId, passwordEncoder.encode(newPassword));
     }
 
-    public void modifyNoShow(Long id, ModifyNoShowRequest req) {
-        if (!userMapper.isIdExist(id))
+    public void modifyNoShow(Long userId, ModifyNoShowRequest req) {
+        if (!userMapper.isIdExist(userId))
             throw new BusinessException(HttpStatus.NOT_FOUND, "User not found");
         if (req.noShowCount() < 0 || req.noShowCount() > 3)
             throw new BusinessException(HttpStatus.BAD_REQUEST, "Number must between 0-3");
-        if (!userMapper.updateNoShow(id, req.noShowCount()))
+        if (!userMapper.updateNoShow(userId, req.noShowCount()))
             throw new BusinessException(HttpStatus.BAD_REQUEST, "User is not a Passenger");
-    }
-
-    public GetStopsRespond getAllStops() {
-        return new GetStopsRespond(stopMapper.getAllStops());
-    }
-
-    public GetStopsRespond getStopsByName(String name) {
-        return new GetStopsRespond(stopMapper.getAllStopsByName(name));
-    }
-
-    public GetRoutesRespond getAllRoutes() {
-        return new GetRoutesRespond(routeMapper.getAllRoutes());
-    }
-
-    public GetRoutesRespond getRoutesByName(String name) {
-        return new GetRoutesRespond(routeMapper.getAllRoutesByName(name));
-    }
-
-    public GetRouteStopsRespond getAllRouteStopsFromGivenRoute(Long routeId) {
-        if (routeMapper.getRouteById(routeId) == null)
-            throw new BusinessException(HttpStatus.NOT_FOUND, "Route not found");
-        return new GetRouteStopsRespond(routeStopMapper.getAllRouteStops(routeId));
     }
 }

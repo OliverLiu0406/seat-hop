@@ -36,6 +36,8 @@ public abstract class ApiTestBase {
     protected RouteMapper routeMapper;
     @Autowired
     protected RouteStopMapper routeStopMapper;
+    @Autowired
+    protected TimetableEntryMapper timetableEntryMapper;
 
     protected String getTokenFor(Long id, Role role) {
         User user = new User();

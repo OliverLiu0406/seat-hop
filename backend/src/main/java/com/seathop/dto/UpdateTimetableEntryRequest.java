@@ -4,14 +4,13 @@ import java.time.LocalTime;
 
 import com.seathop.model.Weekday;
 
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 public record UpdateTimetableEntryRequest(
-        @NotNull Long id,
         Long newRouteId,
         Weekday newWeekday,
         LocalTime newDepartureTime,
-        Integer newCapacity,
+        @Positive Integer newCapacity,
         Boolean isActive) {
 
 }

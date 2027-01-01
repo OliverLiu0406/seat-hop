@@ -34,7 +34,7 @@ public class AdminStopController {
      * @param req CreateStopRequest(name, latitude, longitude)
      * @return ResponseEntity<Void> (NO_CONTENT)
      */
-    @PostMapping("/stop")
+    @PostMapping
     public ResponseEntity<Void> createNewStop(@Valid @RequestBody CreateStopRequest req) {
         stopService.createNewStop(req);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
@@ -46,9 +46,9 @@ public class AdminStopController {
      * @param req ModifyStopRequest(id, name, latitude, longitude)
      * @return ResponseEntity<Void> (NO_CONTENT)
      */
-    @PatchMapping("/stop")
-    public ResponseEntity<Void> modifyStop(@Valid @RequestBody ModifyStopRequest req) {
-        stopService.modifyStop(req);
+    @PatchMapping("/{stopId}")
+    public ResponseEntity<Void> modifyStop(@PathVariable Long stopId, @Valid @RequestBody ModifyStopRequest req) {
+        stopService.modifyStop(stopId, req);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
@@ -58,9 +58,9 @@ public class AdminStopController {
      * @param req DeleteStopRequest(id)
      * @return ResponseEntity<Void> (NO_CONTENT)
      */
-    @DeleteMapping("/stop/{id}")
-    public ResponseEntity<Void> deleteStop(@PathVariable Long id) {
-        stopService.deleteStop(id);
+    @DeleteMapping("/{stopId}")
+    public ResponseEntity<Void> deleteStop(@PathVariable Long stopId) {
+        stopService.deleteStop(stopId);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 }

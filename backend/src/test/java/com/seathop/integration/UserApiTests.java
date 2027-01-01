@@ -62,7 +62,7 @@ public class UserApiTests extends ApiTestBase {
 
         @Test
         void signUp_validInfo_insertNewPassengerAndReturnToken() throws Exception {
-                mockMvc.perform(post("/api/users/register").contentType(MediaType.APPLICATION_JSON).content("""
+                mockMvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content("""
                                 {"email": "new@passenger.com", "password": "1234qwer"}
                                 """))
                                 .andExpect(status().isOk())
@@ -83,7 +83,7 @@ public class UserApiTests extends ApiTestBase {
 
         @Test
         void signUp_invalidEmailValidPassword_throwException() throws Exception {
-                mockMvc.perform(post("/api/users/register").contentType(MediaType.APPLICATION_JSON).content("""
+                mockMvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content("""
                                 {"email": "invalidEmailFormat", "password": "1234qwer"}
                                 """)).andExpect(status().isBadRequest());
                 User user = userMapper.getUserByEmail("invalidEmailFormat");
@@ -92,7 +92,7 @@ public class UserApiTests extends ApiTestBase {
 
         @Test
         void signUp_invalidPassword_throwException() throws Exception {
-                mockMvc.perform(post("/api/users/register").contentType(MediaType.APPLICATION_JSON).content("""
+                mockMvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content("""
                                 {"email": "new@passenger.com", "password": "非法密码(invalidPassword)"}
                                 """)).andExpect(status().isBadRequest());
                 User user = userMapper.getUserByEmail("new@passenger.com");
@@ -101,7 +101,7 @@ public class UserApiTests extends ApiTestBase {
 
         @Test
         void signUp_password16_insertNewUserAndReturnToken() throws Exception {
-                mockMvc.perform(post("/api/users/register").contentType(MediaType.APPLICATION_JSON).content("""
+                mockMvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content("""
                                 {"email": "new@passenger.com", "password": "1234567890123456"}
                                 """)).andExpect(status().isOk());
                 User user = userMapper.getUserByEmail("new@passenger.com");
@@ -116,7 +116,7 @@ public class UserApiTests extends ApiTestBase {
 
         @Test
         void signUp_password8_insertNewUserAndReturnToken() throws Exception {
-                mockMvc.perform(post("/api/users/register").contentType(MediaType.APPLICATION_JSON).content("""
+                mockMvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content("""
                                 {"email": "new@passenger.com", "password": "12345678"}
                                 """)).andExpect(status().isOk());
                 User user = userMapper.getUserByEmail("new@passenger.com");
@@ -131,7 +131,7 @@ public class UserApiTests extends ApiTestBase {
 
         @Test
         void signUp_passwordTooLong17_throwException() throws Exception {
-                mockMvc.perform(post("/api/users/register").contentType(MediaType.APPLICATION_JSON).content("""
+                mockMvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content("""
                                 {"email": "new@passenger.com", "password": "12345678901234567"}
                                 """)).andExpect(status().isBadRequest());
                 User user = userMapper.getUserByEmail("invalidEmailFormat");
@@ -140,7 +140,7 @@ public class UserApiTests extends ApiTestBase {
 
         @Test
         void signUp_passwordTooShort7_throwException() throws Exception {
-                mockMvc.perform(post("/api/users/register").contentType(MediaType.APPLICATION_JSON).content("""
+                mockMvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content("""
                                 {"email": "new@passenger.com", "password": "1234567"}
                                 """)).andExpect(status().isBadRequest());
                 User user = userMapper.getUserByEmail("invalidEmailFormat");
@@ -153,21 +153,21 @@ public class UserApiTests extends ApiTestBase {
 
         @Test
         void signIn_invalidEmailOrPassword1_throwException() throws Exception {
-                mockMvc.perform(post("/api/users/login").contentType(MediaType.APPLICATION_JSON).content("""
+                mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content("""
                                 {"email": "fake@passenger.com", "password": "1234qwer"}
                                 """)).andExpect(status().isUnauthorized());
         }
 
         @Test
         void signIn_invalidEmailOrPassword2_throwException() throws Exception {
-                mockMvc.perform(post("/api/users/login").contentType(MediaType.APPLICATION_JSON).content("""
+                mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content("""
                                 {"email": "default@passenger.com", "password": "invalidPassword"}
                                 """)).andExpect(status().isUnauthorized());
         }
 
         @Test
         void signIn_validEmailAndPassowrd_throwException() throws Exception {
-                mockMvc.perform(post("/api/users/login").contentType(MediaType.APPLICATION_JSON).content("""
+                mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content("""
                                 {"email": "default@passenger.com", "password": "1234qwer"}
                                 """))
                                 .andExpect(status().isOk())
@@ -795,7 +795,7 @@ public class UserApiTests extends ApiTestBase {
                 addStop("defaultStop", new BigDecimal("11"), new BigDecimal("111"));
                 addStop("someWhere", new BigDecimal("67"), new BigDecimal("167"));
                 String token = getTokenFor(9L, Role.PASSENGER);
-                mockMvc.perform(get("/api/users/stops").header("Authorization", "Bearer " + token)
+                mockMvc.perform(get("/api/stops").header("Authorization", "Bearer " + token)
                                 .contentType(MediaType.APPLICATION_JSON))
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$.stops[0].id").exists())
@@ -812,7 +812,7 @@ public class UserApiTests extends ApiTestBase {
         void getAllStops_withoutAuthenticate_throwException() throws Exception {
                 addStop("defaultStop", new BigDecimal("11"), new BigDecimal("111"));
                 addStop("someWhere", new BigDecimal("67"), new BigDecimal("167"));
-                mockMvc.perform(get("/api/users/stops")
+                mockMvc.perform(get("/api/stops")
                                 .contentType(MediaType.APPLICATION_JSON))
                                 .andExpect(status().isForbidden());
         }
@@ -820,7 +820,7 @@ public class UserApiTests extends ApiTestBase {
         @Test
         void getAllStops_noStop_noResult() throws Exception {
                 String token = getTokenFor(9L, Role.PASSENGER);
-                mockMvc.perform(get("/api/users/stops").header("Authorization", "Bearer " + token)
+                mockMvc.perform(get("/api/stops").header("Authorization", "Bearer " + token)
                                 .contentType(MediaType.APPLICATION_JSON))
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$.stops").isEmpty());
@@ -836,7 +836,7 @@ public class UserApiTests extends ApiTestBase {
                 addStop("someWhere", new BigDecimal("67"), new BigDecimal("167"));
                 String searchName = "someWhere";
                 String token = getTokenFor(9L, Role.PASSENGER);
-                mockMvc.perform(get("/api/users/stops/%s".formatted(searchName))
+                mockMvc.perform(get("/api/stops?name=%s".formatted(searchName))
                                 .header("Authorization", "Bearer " + token)
                                 .contentType(MediaType.APPLICATION_JSON))
                                 .andExpect(status().isOk())
@@ -854,7 +854,7 @@ public class UserApiTests extends ApiTestBase {
                 addStop("someWhere", new BigDecimal("-67"), new BigDecimal("-167"));
                 String searchName = "someWhere";
                 String token = getTokenFor(9L, Role.PASSENGER);
-                mockMvc.perform(get("/api/users/stops/%s".formatted(searchName))
+                mockMvc.perform(get("/api/stops?name=%s".formatted(searchName))
                                 .header("Authorization", "Bearer " + token)
                                 .contentType(MediaType.APPLICATION_JSON))
                                 .andExpect(status().isOk())
@@ -875,7 +875,7 @@ public class UserApiTests extends ApiTestBase {
                 addStop("someWhere", new BigDecimal("67"), new BigDecimal("167"));
                 String searchName = "someWhereDoesntExist";
                 String token = getTokenFor(9L, Role.PASSENGER);
-                mockMvc.perform(get("/api/users/stops/%s".formatted(searchName))
+                mockMvc.perform(get("/api/stops?name=%s".formatted(searchName))
                                 .header("Authorization", "Bearer " + token)
                                 .contentType(MediaType.APPLICATION_JSON))
                                 .andExpect(status().isOk())
@@ -888,7 +888,7 @@ public class UserApiTests extends ApiTestBase {
                 addStop("defaultStop", new BigDecimal("11"), new BigDecimal("11"));
                 addStop("someWhere", new BigDecimal("67"), new BigDecimal("167"));
                 String searchName = "someWhere";
-                mockMvc.perform(get("/api/users/stops/%s".formatted(searchName))
+                mockMvc.perform(get("/api/stops?name=%s".formatted(searchName))
                                 .contentType(MediaType.APPLICATION_JSON))
                                 .andExpect(status().isForbidden());
 
@@ -903,7 +903,7 @@ public class UserApiTests extends ApiTestBase {
                 addRoute("defaultRoute");
                 addRoute("someWhere");
                 String token = getTokenFor(9L, Role.PASSENGER);
-                mockMvc.perform(get("/api/users/routes").header("Authorization", "Bearer " + token)
+                mockMvc.perform(get("/api/routes").header("Authorization", "Bearer " + token)
                                 .contentType(MediaType.APPLICATION_JSON))
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$.routes[0].id").exists())
@@ -915,7 +915,7 @@ public class UserApiTests extends ApiTestBase {
         @Test
         void getAllRoutes_noRoute_noResult() throws Exception {
                 String token = getTokenFor(9L, Role.PASSENGER);
-                mockMvc.perform(get("/api/users/routes").header("Authorization", "Bearer " + token)
+                mockMvc.perform(get("/api/routes").header("Authorization", "Bearer " + token)
                                 .contentType(MediaType.APPLICATION_JSON))
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$.routes").isEmpty());
@@ -925,7 +925,7 @@ public class UserApiTests extends ApiTestBase {
         void getAllRoutes_withoutAuthenticate_throwException() throws Exception {
                 addRoute("defaultRoute");
                 addRoute("someWhere");
-                mockMvc.perform(get("/api/users/routes")
+                mockMvc.perform(get("/api/routes")
                                 .contentType(MediaType.APPLICATION_JSON))
                                 .andExpect(status().isForbidden());
         }
@@ -940,7 +940,7 @@ public class UserApiTests extends ApiTestBase {
                 addRoute("someWhere");
                 String searchName = "someWhere";
                 String token = getTokenFor(9L, Role.PASSENGER);
-                mockMvc.perform(get("/api/users/routes/%s".formatted(searchName))
+                mockMvc.perform(get("/api/routes?name=%s".formatted(searchName))
                                 .header("Authorization", "Bearer " + token)
                                 .contentType(MediaType.APPLICATION_JSON))
                                 .andExpect(status().isOk())
@@ -955,7 +955,7 @@ public class UserApiTests extends ApiTestBase {
                 addRoute("someWhere");
                 String searchName = "someWhereDoesntExist";
                 String token = getTokenFor(9L, Role.PASSENGER);
-                mockMvc.perform(get("/api/users/routes/%s".formatted(searchName))
+                mockMvc.perform(get("/api/routes?name=%s".formatted(searchName))
                                 .header("Authorization", "Bearer " + token)
                                 .contentType(MediaType.APPLICATION_JSON))
                                 .andExpect(status().isOk())
@@ -967,7 +967,7 @@ public class UserApiTests extends ApiTestBase {
                 addRoute("defaultRoute");
                 addRoute("someWhere");
                 String searchName = "someWhere";
-                mockMvc.perform(get("/api/users/routes/%s".formatted(searchName))
+                mockMvc.perform(get("/api/routes?name=%s".formatted(searchName))
                                 .contentType(MediaType.APPLICATION_JSON))
                                 .andExpect(status().isForbidden());
         }

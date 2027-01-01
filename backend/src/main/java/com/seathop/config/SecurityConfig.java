@@ -33,8 +33,8 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(author -> author.requestMatchers(
-                        "/api/users/register",
-                        "/api/users/login",
+                        "/api/auth/register",
+                        "/api/auth/login",
                         "/swagger-ui/**",
                         "/v3/api-docs/**",
                         "/error").permitAll()

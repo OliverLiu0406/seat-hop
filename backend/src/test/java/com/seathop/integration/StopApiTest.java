@@ -42,7 +42,7 @@ public class StopApiTest extends ApiTestBase {
         @Test
         void addStop_uniqueLatLon_addSuccess() throws Exception {
                 String token = getTokenFor(9L, Role.ADMIN);
-                mockMvc.perform(post("/api/admin/stops/stop").header("Authorization", "Bearer " + token)
+                mockMvc.perform(post("/api/admin/stops").header("Authorization", "Bearer " + token)
                                 .contentType(MediaType.APPLICATION_JSON).content("""
                                                 {"name": "somewhere", "latitude": "12", "longitude": "123"}
                                                 """))
@@ -58,7 +58,7 @@ public class StopApiTest extends ApiTestBase {
         @Test
         void addStop_duplicateLatLon_addFailed() throws Exception {
                 String token = getTokenFor(9L, Role.ADMIN);
-                mockMvc.perform(post("/api/admin/stops/stop").header("Authorization", "Bearer " + token)
+                mockMvc.perform(post("/api/admin/stops").header("Authorization", "Bearer " + token)
                                 .contentType(MediaType.APPLICATION_JSON).content("""
                                                 {"name": "somewhere", "latitude": "11", "longitude": "111"}
                                                 """))
@@ -70,7 +70,7 @@ public class StopApiTest extends ApiTestBase {
         @Test
         void addStop_superAdminTokenValidInfo_addSuccess() throws Exception {
                 String token = getTokenFor(9L, Role.SUPER_ADMIN);
-                mockMvc.perform(post("/api/admin/stops/stop").header("Authorization", "Bearer " + token)
+                mockMvc.perform(post("/api/admin/stops").header("Authorization", "Bearer " + token)
                                 .contentType(MediaType.APPLICATION_JSON).content("""
                                                 {"name": "somewhere", "latitude": "12", "longitude": "123"}
                                                 """))
@@ -86,7 +86,7 @@ public class StopApiTest extends ApiTestBase {
         @Test
         void addStop_driverTokenValidInfo_addFailed() throws Exception {
                 String token = getTokenFor(9L, Role.DRIVER);
-                mockMvc.perform(post("/api/admin/stops/stop").header("Authorization", "Bearer " + token)
+                mockMvc.perform(post("/api/admin/stops").header("Authorization", "Bearer " + token)
                                 .contentType(MediaType.APPLICATION_JSON).content("""
                                                 {"name": "somewhere", "latitude": "12", "longitude": "123"}
                                                 """))
@@ -98,7 +98,7 @@ public class StopApiTest extends ApiTestBase {
         @Test
         void addStop_passengerTokenValidInfo_addFailed() throws Exception {
                 String token = getTokenFor(9L, Role.PASSENGER);
-                mockMvc.perform(post("/api/admin/stops/stop").header("Authorization", "Bearer " + token)
+                mockMvc.perform(post("/api/admin/stops").header("Authorization", "Bearer " + token)
                                 .contentType(MediaType.APPLICATION_JSON).content("""
                                                 {"name": "somewhere", "latitude": "12", "longitude": "123"}
                                                 """))
@@ -115,10 +115,10 @@ public class StopApiTest extends ApiTestBase {
         void modifyStop_uniqueLatLon1_modifySuccess() throws Exception {
                 String token = getTokenFor(9L, Role.ADMIN);
                 Long id = stopMapper.getIdByName("defaultStop").get(0);
-                mockMvc.perform(patch("/api/admin/stops/stop").header("Authorization", "Bearer " + token)
+                mockMvc.perform(patch("/api/admin/stops/{id}", id).header("Authorization", "Bearer " + token)
                                 .contentType(MediaType.APPLICATION_JSON).content("""
-                                                {"id": %s, "name": "%s", "latitude": %s, "longitude": %s}
-                                                """.formatted(id, "newName", new BigDecimal(88), new BigDecimal(99))))
+                                                {"name": "%s", "latitude": %s, "longitude": %s}
+                                                """.formatted("newName", new BigDecimal(88), new BigDecimal(99))))
                                 .andExpect(status().isNoContent());
 
                 Stop stop = stopMapper.getStopById(id);
@@ -132,10 +132,10 @@ public class StopApiTest extends ApiTestBase {
         void modifyStop_uniqueLatLon2_modifySuccess() throws Exception {
                 String token = getTokenFor(9L, Role.ADMIN);
                 Long id = stopMapper.getIdByName("defaultStop").get(0);
-                mockMvc.perform(patch("/api/admin/stops/stop").header("Authorization", "Bearer " + token)
+                mockMvc.perform(patch("/api/admin/stops/{id}", id).header("Authorization", "Bearer " + token)
                                 .contentType(MediaType.APPLICATION_JSON).content("""
-                                                {"id": %s, "name": "%s", "longitude": %s}
-                                                """.formatted(id, "newName", new BigDecimal(99))))
+                                                {"name": "%s", "longitude": %s}
+                                                """.formatted("newName", new BigDecimal(99))))
                                 .andExpect(status().isNoContent());
 
                 Stop stop = stopMapper.getStopById(id);
@@ -149,10 +149,10 @@ public class StopApiTest extends ApiTestBase {
         void modifyStop_uniqueLatLon3_modifySuccess() throws Exception {
                 String token = getTokenFor(9L, Role.ADMIN);
                 Long id = stopMapper.getIdByName("defaultStop").get(0);
-                mockMvc.perform(patch("/api/admin/stops/stop").header("Authorization", "Bearer " + token)
+                mockMvc.perform(patch("/api/admin/stops/{id}", id).header("Authorization", "Bearer " + token)
                                 .contentType(MediaType.APPLICATION_JSON).content("""
-                                                {"id": %s, "name": "%s", "latitude": %s}
-                                                """.formatted(id, "newName", new BigDecimal(88))))
+                                                {"name": "%s", "latitude": %s}
+                                                """.formatted("newName", new BigDecimal(88))))
                                 .andExpect(status().isNoContent());
 
                 Stop stop = stopMapper.getStopById(id);
@@ -166,10 +166,10 @@ public class StopApiTest extends ApiTestBase {
         void modifyStop_uniqueLatLon4_modifySuccess() throws Exception {
                 String token = getTokenFor(9L, Role.ADMIN);
                 Long id = stopMapper.getIdByName("defaultStop").get(0);
-                mockMvc.perform(patch("/api/admin/stops/stop").header("Authorization", "Bearer " + token)
+                mockMvc.perform(patch("/api/admin/stops/{id}", id).header("Authorization", "Bearer " + token)
                                 .contentType(MediaType.APPLICATION_JSON).content("""
-                                                {"id": %s, "latitude": %s, "longitude": %s}
-                                                """.formatted(id, new BigDecimal(88), new BigDecimal("99"))))
+                                                {"latitude": %s, "longitude": %s}
+                                                """.formatted(new BigDecimal(88), new BigDecimal("99"))))
                                 .andExpect(status().isNoContent());
 
                 Stop stop = stopMapper.getStopById(id);
@@ -184,10 +184,10 @@ public class StopApiTest extends ApiTestBase {
                 addStop("somewhere", new BigDecimal(67), new BigDecimal(167));
                 String token = getTokenFor(9L, Role.ADMIN);
                 Long id = stopMapper.getIdByName("defaultStop").get(0);
-                mockMvc.perform(patch("/api/admin/stops/stop").header("Authorization", "Bearer " + token)
+                mockMvc.perform(patch("/api/admin/stops/{id}", id).header("Authorization", "Bearer " + token)
                                 .contentType(MediaType.APPLICATION_JSON).content("""
-                                                {"id": %s, "name": "%s", "latitude": %s, "longitude": %s}
-                                                """.formatted(id, "newName", new BigDecimal(67), new BigDecimal(167))))
+                                                {"name": "%s", "latitude": %s, "longitude": %s}
+                                                """.formatted("newName", new BigDecimal(67), new BigDecimal(167))))
                                 .andExpect(status().isConflict());
 
                 Stop stop = stopMapper.getStopById(id);
@@ -203,10 +203,10 @@ public class StopApiTest extends ApiTestBase {
                 addStop("somewhere2", new BigDecimal(67), new BigDecimal(-167));
                 String token = getTokenFor(9L, Role.ADMIN);
                 Long id = stopMapper.getIdByName("somewhere2").get(0);
-                mockMvc.perform(patch("/api/admin/stops/stop").header("Authorization", "Bearer " + token)
+                mockMvc.perform(patch("/api/admin/stops/{id}", id).header("Authorization", "Bearer " + token)
                                 .contentType(MediaType.APPLICATION_JSON).content("""
-                                                {"id": %s, "name": "%s", "longitude": %s}
-                                                """.formatted(id, "newName", new BigDecimal(167))))
+                                                {"name": "%s", "longitude": %s}
+                                                """.formatted("newName", new BigDecimal(167))))
                                 .andExpect(status().isConflict());
 
                 Stop stop = stopMapper.getStopById(id);
@@ -220,10 +220,10 @@ public class StopApiTest extends ApiTestBase {
         void modifyStop_superAdminValidInfo_modifySuccess() throws Exception {
                 String token = getTokenFor(9L, Role.SUPER_ADMIN);
                 Long id = stopMapper.getIdByName("defaultStop").get(0);
-                mockMvc.perform(patch("/api/admin/stops/stop").header("Authorization", "Bearer " + token)
+                mockMvc.perform(patch("/api/admin/stops/{id}", id).header("Authorization", "Bearer " + token)
                                 .contentType(MediaType.APPLICATION_JSON).content("""
-                                                {"id": %s, "name": "%s", "latitude": %s, "longitude": %s}
-                                                """.formatted(id, "newName", new BigDecimal(88), new BigDecimal(99))))
+                                                {"name": "%s", "latitude": %s, "longitude": %s}
+                                                """.formatted("newName", new BigDecimal(88), new BigDecimal(99))))
                                 .andExpect(status().isNoContent());
 
                 Stop stop = stopMapper.getStopById(id);
@@ -237,10 +237,10 @@ public class StopApiTest extends ApiTestBase {
         void modifyStop_driverValidInfo_throwException() throws Exception {
                 String token = getTokenFor(9L, Role.DRIVER);
                 Long id = stopMapper.getIdByName("defaultStop").get(0);
-                mockMvc.perform(patch("/api/admin/stops/stop").header("Authorization", "Bearer " + token)
+                mockMvc.perform(patch("/api/admin/stops/{id}", id).header("Authorization", "Bearer " + token)
                                 .contentType(MediaType.APPLICATION_JSON).content("""
-                                                {"id": %s, "name": "%s", "latitude": %s, "longitude": %s}
-                                                """.formatted(id, "newName", new BigDecimal(88), new BigDecimal(99))))
+                                                {"name": "%s", "latitude": %s, "longitude": %s}
+                                                """.formatted("newName", new BigDecimal(88), new BigDecimal(99))))
                                 .andExpect(status().isForbidden());
 
                 Stop stop = stopMapper.getStopById(id);
@@ -254,10 +254,10 @@ public class StopApiTest extends ApiTestBase {
         void modifyStop_passengerValidInfo_throwException() throws Exception {
                 String token = getTokenFor(9L, Role.PASSENGER);
                 Long id = stopMapper.getIdByName("defaultStop").get(0);
-                mockMvc.perform(patch("/api/admin/stops/stop").header("Authorization", "Bearer " + token)
+                mockMvc.perform(patch("/api/admin/stops/{id}", id).header("Authorization", "Bearer " + token)
                                 .contentType(MediaType.APPLICATION_JSON).content("""
-                                                {"id": %s, "name": "%s", "latitude": %s, "longitude": %s}
-                                                """.formatted(id, "newName", new BigDecimal(88), new BigDecimal(99))))
+                                                {"name": "%s", "latitude": %s, "longitude": %s}
+                                                """.formatted("newName", new BigDecimal(88), new BigDecimal(99))))
                                 .andExpect(status().isForbidden());
 
                 Stop stop = stopMapper.getStopById(id);
@@ -271,10 +271,10 @@ public class StopApiTest extends ApiTestBase {
         void modifyStop_stopNotExist_throwException() throws Exception {
                 String token = getTokenFor(9L, Role.ADMIN);
                 Long id = -1L;
-                mockMvc.perform(patch("/api/admin/stops/stop").header("Authorization", "Bearer " + token)
+                mockMvc.perform(patch("/api/admin/stops/{id}", id).header("Authorization", "Bearer " + token)
                                 .contentType(MediaType.APPLICATION_JSON).content("""
-                                                {"id": %s, "name": "%s", "latitude": %s, "longitude": %s}
-                                                """.formatted(id, "newName", new BigDecimal(88), new BigDecimal(99))))
+                                                {"name": "%s", "latitude": %s, "longitude": %s}
+                                                """.formatted("newName", new BigDecimal(88), new BigDecimal(99))))
                                 .andExpect(status().isNotFound());
 
                 Stop stop = stopMapper.getStopById(id);
@@ -290,7 +290,7 @@ public class StopApiTest extends ApiTestBase {
         void deleteStop_stopExist_deleteSuccess() throws Exception {
                 String token = getTokenFor(9L, Role.ADMIN);
                 Long id = stopMapper.getIdByName("defaultStop").get(0);
-                mockMvc.perform(delete("/api/admin/stops/stop/{id}", id).header("Authorization", "Bearer " + token))
+                mockMvc.perform(delete("/api/admin/stops/{id}", id).header("Authorization", "Bearer " + token))
                                 .andExpect(status().isNoContent());
 
                 Stop stop = stopMapper.getStopById(id);
@@ -302,7 +302,7 @@ public class StopApiTest extends ApiTestBase {
         void deleteStop_superAdminStopExist_deleteSuccess() throws Exception {
                 String token = getTokenFor(9L, Role.SUPER_ADMIN);
                 Long id = stopMapper.getIdByName("defaultStop").get(0);
-                mockMvc.perform(delete("/api/admin/stops/stop/{id}", id).header("Authorization", "Bearer " + token))
+                mockMvc.perform(delete("/api/admin/stops/{id}", id).header("Authorization", "Bearer " + token))
                                 .andExpect(status().isNoContent());
 
                 Stop stop = stopMapper.getStopById(id);
@@ -314,7 +314,7 @@ public class StopApiTest extends ApiTestBase {
         void deleteStop_driverStopExist_throwException() throws Exception {
                 String token = getTokenFor(9L, Role.DRIVER);
                 Long id = stopMapper.getIdByName("defaultStop").get(0);
-                mockMvc.perform(delete("/api/admin/stops/stop/{id}", id).header("Authorization", "Bearer " + token))
+                mockMvc.perform(delete("/api/admin/stops/{id}", id).header("Authorization", "Bearer " + token))
                                 .andExpect(status().isForbidden());
 
                 Stop stop = stopMapper.getStopById(id);
@@ -326,7 +326,7 @@ public class StopApiTest extends ApiTestBase {
         void deleteStop_passengerStopExist_throwException() throws Exception {
                 String token = getTokenFor(9L, Role.PASSENGER);
                 Long id = stopMapper.getIdByName("defaultStop").get(0);
-                mockMvc.perform(delete("/api/admin/stops/stop/{id}", id).header("Authorization", "Bearer " + token))
+                mockMvc.perform(delete("/api/admin/stops/{id}", id).header("Authorization", "Bearer " + token))
                                 .andExpect(status().isForbidden());
 
                 Stop stop = stopMapper.getStopById(id);
@@ -338,7 +338,7 @@ public class StopApiTest extends ApiTestBase {
         void deleteStop_stopNotExist_throwException() throws Exception {
                 String token = getTokenFor(9L, Role.ADMIN);
                 Long id = -1L;
-                mockMvc.perform(delete("/api/admin/stops/stop/{id}", id).header("Authorization", "Bearer " + token))
+                mockMvc.perform(delete("/api/admin/stops/{id}", id).header("Authorization", "Bearer " + token))
                                 .andExpect(status().isNotFound());
 
                 Stop stop = stopMapper.getStopById(id);
