@@ -55,4 +55,7 @@ public interface UserMapper extends BaseMapper<User> {
 
     @Select("SELECT token_version FROM users WHERE id = #{id}")
     Integer getTokenVersion(Long id);
+
+    @Select("SELECT EXISTS(SELECT * FROM users WHERE id = #{id} AND role = 'DRIVER')")
+    boolean isDriver(Long id);
 }

@@ -2,6 +2,7 @@ package com.seathop.model;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.IdType;
@@ -26,6 +27,8 @@ public class Trip {
     private LocalDate serviceDate;
     private TripStatus status;
     private String cancelReason;
+    private Long routeId;
+    private LocalTime departureTime;
     private LocalDateTime createdAt;
     @TableField(updateStrategy = FieldStrategy.NEVER)
     private LocalDateTime updatedAt;
