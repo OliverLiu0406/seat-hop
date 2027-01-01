@@ -58,11 +58,11 @@ public class StopService {
             stopMapper.updateLongitude(req.id(), newLon);
     }
 
-    public void deleteStop(DeleteStopRequest req) {
-        Stop stop = stopMapper.getStopById(req.id());
+    public void deleteStop(Long id) {
+        Stop stop = stopMapper.getStopById(id);
         if (stop == null)
             throw new BusinessException(HttpStatus.NOT_FOUND, "Stop not found");
 
-        stopMapper.deleteById(req.id());
+        stopMapper.deleteById(id);
     }
 }

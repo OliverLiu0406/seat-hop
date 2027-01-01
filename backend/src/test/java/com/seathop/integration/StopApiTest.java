@@ -290,10 +290,7 @@ public class StopApiTest extends ApiTestBase {
         void deleteStop_stopExist_deleteSuccess() throws Exception {
                 String token = getTokenFor(9L, Role.ADMIN);
                 Long id = stopMapper.getIdByName("defaultStop").get(0);
-                mockMvc.perform(delete("/api/admin/stops/stop").header("Authorization", "Bearer " + token)
-                                .contentType(MediaType.APPLICATION_JSON).content("""
-                                                {"id": %s}
-                                                """.formatted(id)))
+                mockMvc.perform(delete("/api/admin/stops/stop/{id}", id).header("Authorization", "Bearer " + token))
                                 .andExpect(status().isNoContent());
 
                 Stop stop = stopMapper.getStopById(id);
@@ -305,10 +302,7 @@ public class StopApiTest extends ApiTestBase {
         void deleteStop_superAdminStopExist_deleteSuccess() throws Exception {
                 String token = getTokenFor(9L, Role.SUPER_ADMIN);
                 Long id = stopMapper.getIdByName("defaultStop").get(0);
-                mockMvc.perform(delete("/api/admin/stops/stop").header("Authorization", "Bearer " + token)
-                                .contentType(MediaType.APPLICATION_JSON).content("""
-                                                {"id": %s}
-                                                """.formatted(id)))
+                mockMvc.perform(delete("/api/admin/stops/stop/{id}", id).header("Authorization", "Bearer " + token))
                                 .andExpect(status().isNoContent());
 
                 Stop stop = stopMapper.getStopById(id);
@@ -320,10 +314,7 @@ public class StopApiTest extends ApiTestBase {
         void deleteStop_driverStopExist_throwException() throws Exception {
                 String token = getTokenFor(9L, Role.DRIVER);
                 Long id = stopMapper.getIdByName("defaultStop").get(0);
-                mockMvc.perform(delete("/api/admin/stops/stop").header("Authorization", "Bearer " + token)
-                                .contentType(MediaType.APPLICATION_JSON).content("""
-                                                {"id": %s}
-                                                """.formatted(id)))
+                mockMvc.perform(delete("/api/admin/stops/stop/{id}", id).header("Authorization", "Bearer " + token))
                                 .andExpect(status().isForbidden());
 
                 Stop stop = stopMapper.getStopById(id);
@@ -335,10 +326,7 @@ public class StopApiTest extends ApiTestBase {
         void deleteStop_passengerStopExist_throwException() throws Exception {
                 String token = getTokenFor(9L, Role.PASSENGER);
                 Long id = stopMapper.getIdByName("defaultStop").get(0);
-                mockMvc.perform(delete("/api/admin/stops/stop").header("Authorization", "Bearer " + token)
-                                .contentType(MediaType.APPLICATION_JSON).content("""
-                                                {"id": %s}
-                                                """.formatted(id)))
+                mockMvc.perform(delete("/api/admin/stops/stop/{id}", id).header("Authorization", "Bearer " + token))
                                 .andExpect(status().isForbidden());
 
                 Stop stop = stopMapper.getStopById(id);
@@ -350,10 +338,7 @@ public class StopApiTest extends ApiTestBase {
         void deleteStop_stopNotExist_throwException() throws Exception {
                 String token = getTokenFor(9L, Role.ADMIN);
                 Long id = -1L;
-                mockMvc.perform(delete("/api/admin/stops/stop").header("Authorization", "Bearer " + token)
-                                .contentType(MediaType.APPLICATION_JSON).content("""
-                                                {"id": %s}
-                                                """.formatted(id)))
+                mockMvc.perform(delete("/api/admin/stops/stop/{id}", id).header("Authorization", "Bearer " + token))
                                 .andExpect(status().isNotFound());
 
                 Stop stop = stopMapper.getStopById(id);

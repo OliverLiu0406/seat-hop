@@ -16,7 +16,6 @@ import org.springframework.http.MediaType;
 
 import com.seathop.ApiTestBase;
 import com.seathop.dto.CreateNewRouteStopRequest;
-import com.seathop.dto.RemoveStopFromRouteRequest;
 import com.seathop.dto.RouteStopItem;
 import com.seathop.model.Role;
 import com.seathop.model.Route;
@@ -253,12 +252,10 @@ public class RouteStopApiTest extends ApiTestBase {
     @Test
     void removeStopFromRoute_validInfo_removeSuccess() throws Exception {
         addRouteStops(routeAId, stopAId, stopBId, stopCId, stopDId, stopEId, stopFId, stopGId);
-        RemoveStopFromRouteRequest req = new RemoveStopFromRouteRequest(routeAId, stopCId);
         String token = getTokenFor(9L, Role.ADMIN);
 
-        mockMvc.perform(delete("/api/admin/route-stops/route-stop").header("Authorization", "Bearer " + token)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(jsonMapper.writeValueAsString(req)))
+        mockMvc.perform(delete("/api/admin/route-stops/routes/{routId}/stops/{stopId}", routeAId, stopCId)
+                .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNoContent());
 
         List<RouteStop> routeStops = routeStopMapper.getAllRouteStops(routeAId);
@@ -280,13 +277,10 @@ public class RouteStopApiTest extends ApiTestBase {
     @Test
     void removeStopFromRoute_routeNotFound_throwException() throws Exception {
         addRouteStops(routeAId, stopAId, stopBId, stopCId, stopDId, stopEId, stopFId, stopGId);
-        RemoveStopFromRouteRequest req = new RemoveStopFromRouteRequest(routeBId, stopCId);
         String token = getTokenFor(9L, Role.ADMIN);
 
-        mockMvc.perform(delete("/api/admin/route-stops/route-stop").header("Authorization", "Bearer " + token)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(jsonMapper.writeValueAsString(req)))
-                .andExpect(status().isNotFound());
+        mockMvc.perform(delete("/api/admin/route-stops/routes/{routId}/stops/{stopId}", routeBId, stopCId)
+                .header("Authorization", "Bearer " + token)).andExpect(status().isNotFound());
 
         List<RouteStop> routeStops = routeStopMapper.getAllRouteStops(routeAId);
         assertEquals(7, routeStops.size());
@@ -295,13 +289,10 @@ public class RouteStopApiTest extends ApiTestBase {
     @Test
     void removeStopFromRoute_stopNotFound_throwException() throws Exception {
         addRouteStops(routeAId, stopAId, stopBId, stopCId, stopEId, stopFId, stopGId);
-        RemoveStopFromRouteRequest req = new RemoveStopFromRouteRequest(routeAId, stopDId);
         String token = getTokenFor(9L, Role.ADMIN);
 
-        mockMvc.perform(delete("/api/admin/route-stops/route-stop").header("Authorization", "Bearer " + token)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(jsonMapper.writeValueAsString(req)))
-                .andExpect(status().isNotFound());
+        mockMvc.perform(delete("/api/admin/route-stops/routes/{routId}/stops/{stopId}", routeAId, stopDId)
+                .header("Authorization", "Bearer " + token)).andExpect(status().isNotFound());
 
         List<RouteStop> routeStops = routeStopMapper.getAllRouteStops(routeAId);
         assertEquals(6, routeStops.size());
@@ -310,12 +301,10 @@ public class RouteStopApiTest extends ApiTestBase {
     @Test
     void removeStopFromRoute_superAdminToken_deleteSuccess() throws Exception {
         addRouteStops(routeAId, stopAId, stopBId, stopCId, stopDId, stopEId, stopFId, stopGId);
-        RemoveStopFromRouteRequest req = new RemoveStopFromRouteRequest(routeAId, stopDId);
         String token = getTokenFor(9L, Role.SUPER_ADMIN);
 
-        mockMvc.perform(delete("/api/admin/route-stops/route-stop").header("Authorization", "Bearer " + token)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(jsonMapper.writeValueAsString(req)))
+        mockMvc.perform(delete("/api/admin/route-stops/routes/{routId}/stops/{stopId}", routeAId, stopDId)
+                .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNoContent());
 
         List<RouteStop> routeStops = routeStopMapper.getAllRouteStops(routeAId);
@@ -325,12 +314,10 @@ public class RouteStopApiTest extends ApiTestBase {
     @Test
     void removeStopFromRoute_driverToken_throwException() throws Exception {
         addRouteStops(routeAId, stopAId, stopBId, stopCId, stopDId, stopEId, stopFId, stopGId);
-        RemoveStopFromRouteRequest req = new RemoveStopFromRouteRequest(routeAId, stopDId);
         String token = getTokenFor(9L, Role.DRIVER);
 
-        mockMvc.perform(delete("/api/admin/route-stops/route-stop").header("Authorization", "Bearer " + token)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(jsonMapper.writeValueAsString(req)))
+        mockMvc.perform(delete("/api/admin/route-stops/routes/{routId}/stops/{stopId}", routeAId, stopDId)
+                .header("Authorization", "Bearer " + token))
                 .andExpect(status().isForbidden());
 
         List<RouteStop> routeStops = routeStopMapper.getAllRouteStops(routeAId);
@@ -340,12 +327,10 @@ public class RouteStopApiTest extends ApiTestBase {
     @Test
     void removeStopFromRoute_passengerToken_throwException() throws Exception {
         addRouteStops(routeAId, stopAId, stopBId, stopCId, stopDId, stopEId, stopFId, stopGId);
-        RemoveStopFromRouteRequest req = new RemoveStopFromRouteRequest(routeAId, stopDId);
         String token = getTokenFor(9L, Role.PASSENGER);
 
-        mockMvc.perform(delete("/api/admin/route-stops/route-stop").header("Authorization", "Bearer " + token)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(jsonMapper.writeValueAsString(req)))
+        mockMvc.perform(delete("/api/admin/route-stops/routes/{routId}/stops/{stopId}", routeAId, stopDId)
+                .header("Authorization", "Bearer " + token))
                 .andExpect(status().isForbidden());
 
         List<RouteStop> routeStops = routeStopMapper.getAllRouteStops(routeAId);

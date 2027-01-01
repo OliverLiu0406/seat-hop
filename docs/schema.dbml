@@ -135,4 +135,7 @@ Table timetable_entries {
   is_active boolean [not null, default: true]
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`]
   updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: 'ON UPDATE CURRENT_TIMESTAMP']
+  indexes {
+    (route_id, weekday, departure_time) [unique]
+  }
 }

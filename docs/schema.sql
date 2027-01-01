@@ -116,7 +116,12 @@ CREATE TABLE `timetable_entries` (
     `capacity` int NOT NULL,
     `is_active` boolean NOT NULL DEFAULT true,
     `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE (
+        route_id,
+        weekday,
+        departure_time
+    )
 );
 
 CREATE UNIQUE INDEX `route_stops_index_0` ON `route_stops` (`route_id`, `sequence`);

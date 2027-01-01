@@ -3,13 +3,13 @@ package com.seathop.controller;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.seathop.dto.CreateNewRouteStopRequest;
-import com.seathop.dto.RemoveStopFromRouteRequest;
 import com.seathop.service.RouteStopService;
 
 import jakarta.validation.Valid;
@@ -45,9 +45,9 @@ public class AdminRouteStopController {
      * @param req RemoveStopFromRouteRequest(routeId, stopId)
      * @return ResponseEntity(NO_CONTENT)
      */
-    @DeleteMapping("/route-stop")
-    public ResponseEntity<Void> removeStopFromRoute(@Valid @RequestBody RemoveStopFromRouteRequest req) {
-        routeStopService.removeStopFromRoute(req);
+    @DeleteMapping("/routes/{routeId}/stops/{stopId}")
+    public ResponseEntity<Void> removeStopFromRoute(@PathVariable Long routeId, @PathVariable Long stopId) {
+        routeStopService.removeStopFromRoute(routeId, stopId);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 }
