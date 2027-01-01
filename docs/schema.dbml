@@ -74,16 +74,19 @@ Table route_stops {
 
 Table trips {
   id bigint [pk, increment]
-  timetable_entry_id bigint [not null, ref:>timetable_entries.id]
+  timetable_entry_id bigint [ref:>?timetable_entries.id, note: 'NULL for extra trips']
+  route_id bigint [not null, ref:>routes.id]
   driver_id bigint [ref:>?users.id]
   capacity int [not null]
   service_date date [not null]
+  departure_time time [not null]
   status trip_status [not null]
   cancel_reason text
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`]
   updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: 'ON UPDATE CURRENT_TIMESTAMP']
   indexes {
-    (timetable_entry_id, service_date) [unique]
+    timetable_entry_id [name: 'idx_trips_timetable_entry']
+    (`CASE WHEN status = 'CANCELED' THEN NULL ELSE route_id END`, service_date, departure_time) [unique, name: 'trips_index_1']
   }
 }
 

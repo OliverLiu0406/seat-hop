@@ -45,7 +45,7 @@ CREATE TABLE `route_stops` (
 
 CREATE TABLE `trips` (
     `id` bigint PRIMARY KEY AUTO_INCREMENT,
-    `timetable_entry_id` bigint NOT NULL,
+    `timetable_entry_id` bigint NULL,
     `driver_id` bigint,
     `capacity` int NOT NULL,
     `service_date` date NOT NULL,
@@ -56,6 +56,8 @@ CREATE TABLE `trips` (
         'CANCELED'
     ) NOT NULL,
     `cancel_reason` text,
+    `route_id` bigint NOT NULL,
+    `departure_time` time NOT NULL,
     `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
@@ -126,9 +128,17 @@ CREATE TABLE `timetable_entries` (
 
 CREATE UNIQUE INDEX `route_stops_index_0` ON `route_stops` (`route_id`, `sequence`);
 
+CREATE INDEX `idx_trips_timetable_entry` ON `trips` (`timetable_entry_id`);
+
 CREATE UNIQUE INDEX `trips_index_1` ON `trips` (
-    `timetable_entry_id`,
-    `service_date`
+    (
+        CASE
+            WHEN `status` = 'CANCELED' THEN NULL
+            ELSE `route_id`
+        END
+    ),
+    `service_date`,
+    `departure_time`
 );
 
 CREATE UNIQUE INDEX `trip_segments_index_2` ON `trip_segments` (`trip_id`, `sequence`);
@@ -146,6 +156,9 @@ ADD FOREIGN KEY (`timetable_entry_id`) REFERENCES `timetable_entries` (`id`);
 
 ALTER TABLE `trips`
 ADD FOREIGN KEY (`driver_id`) REFERENCES `users` (`id`);
+
+ALTER TABLE `trips`
+ADD FOREIGN KEY (`route_id`) REFERENCES `routes` (`id`);
 
 ALTER TABLE `trip_segments`
 ADD FOREIGN KEY (`trip_id`) REFERENCES `trips` (`id`);
