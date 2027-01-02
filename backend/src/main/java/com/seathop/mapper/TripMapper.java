@@ -2,6 +2,7 @@ package com.seathop.mapper;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -31,4 +32,10 @@ public interface TripMapper extends BaseMapper<Trip> {
     boolean isTripAtSameTime(@Param("routeId") Long routeId,
             @Param("serviceDate") LocalDate serviceDate,
             @Param("departureTime") LocalTime departureTime);
+
+    @Select("SELECT * FROM trips WHERE service_date = #{serviceDate}")
+    List<Trip> getTripByServiceDate(LocalDate serviceDate);
+
+    @Select("SELECT * FROM trips WHERE service_date = #{serviceDate} AND status = 'SCHEDULED'")
+    List<Trip> getScheduledTripByServiceDate(LocalDate serviceDate);
 }

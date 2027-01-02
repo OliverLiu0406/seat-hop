@@ -6,8 +6,8 @@ import jakarta.validation.constraints.NotNull;
 
 public record CreateTripRequest(
         @NotNull Long timetableEntryId,
-        Long driverId,
-        @NotNull LocalDate serviceDate) {
+        @NotNull LocalDate serviceDate,
+        Long driverId) {
     public CreateTripRequest {
         if (driverId == null)
             driverId = null;

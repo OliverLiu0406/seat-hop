@@ -11,6 +11,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.seathop.dto.CreateExtraTripRequest;
 import com.seathop.dto.CreateTripRequest;
+import com.seathop.dto.GetTripDetailsResponse;
+import com.seathop.dto.GetTripsResponse;
 import com.seathop.dto.UpdateTripRequest;
 import com.seathop.exception.BusinessException;
 import com.seathop.mapper.RouteMapper;
@@ -190,5 +192,20 @@ public class TripService {
         } catch (DuplicateKeyException e) {
             throw new BusinessException(HttpStatus.CONFLICT, "Trip already exists for this date");
         }
+    }
+
+    public GetTripsResponse getTripsByServiceDate(LocalDate serviceDate) {
+        return new GetTripsResponse(tripMapper.getTripByServiceDate(serviceDate));
+    }
+
+    public GetTripsResponse getScheduledTripByServiceDate(LocalDate serviceDate) {
+        return new GetTripsResponse(tripMapper.getScheduledTripByServiceDate(serviceDate));
+    }
+
+    public GetTripDetailsResponse getTripDetails(Long tripId) {
+        if (!tripMapper.isTripExist(tripId))
+            throw new BusinessException(HttpStatus.NOT_FOUND, "Trip not found");
+        return new GetTripDetailsResponse(tripMapper.getTripById(tripId),
+                tripSegmentMapper.getAllSegmentsByTripId(tripId));
     }
 }

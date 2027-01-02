@@ -8,9 +8,9 @@ import jakarta.validation.constraints.Positive;
 
 public record CreateExtraTripRequest(
                 @NotNull Long routeId,
-                Long driverId,
                 @Positive @NotNull Integer capacity,
                 @NotNull LocalDate serviceDate,
-                @NotNull LocalTime departureTime) {
+                @NotNull LocalTime departureTime,
+                Long driverId) {
 
 }
